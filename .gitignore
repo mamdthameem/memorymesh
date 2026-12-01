@@ -221,3 +221,33 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# MemoryMesh additions (the template above only covers Python)
+# ---------------------------------------------------------------
+
+# Secrets: every .env variant is ignored, only the example is committed
+.env.*
+!.env.example
+
+# Frontend (Node / Vite / Vercel)
+node_modules/
+frontend/dist/
+.vercel/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code per-machine settings
+.claude/settings.local.json
+
+# NOTE: eval/results/ is deliberately NOT ignored: README metrics must
+# point to a committed results file (CLAUDE.md, rule 5).
