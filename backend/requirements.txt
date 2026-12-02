@@ -1,3 +1,6 @@
 # Runtime dependencies. Every entry here must also be listed in docs/DISCLOSURES.md.
 pydantic>=2.7,<3
 pydantic-settings>=2.3,<3
+neo4j>=6.0,<7
+# Mozilla root certificates: lets the Neo4j driver verify Aura's TLS cert on Windows too
+certifi>=2024.2.2

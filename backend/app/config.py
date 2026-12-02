@@ -60,14 +60,14 @@ class Settings(BaseSettings):
 
     llm_provider: str = "groq"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     gemini_api_key: str = ""
     gemini_model: str = ""
     llm_timeout_seconds: float = 20.0
     llm_cache_dir: str = ".cache/llm"
 
     neo4j_uri: str = ""
-    neo4j_user: str = ""
+    neo4j_username: str = ""  # same variable name as Aura's downloaded credentials file
     neo4j_password: str = ""
     neo4j_database: str = "neo4j"
 

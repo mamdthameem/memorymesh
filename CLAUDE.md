@@ -278,7 +278,7 @@ When a fact is superseded/rejected → walk `DEPENDS_ON` edges (BFS, max depth 3
 | Language | Python 3.11+ | type hints everywhere |
 | API | FastAPI + Pydantic v2 + Uvicorn | |
 | Graph DB | Neo4j Aura Free | graph + built-in vector index. Storage behind a `MemoryStore` interface so a SQLite/NetworkX fallback can be swapped in |
-| LLM | Groq (Llama 3.3 70B or current best on Groq — verify model name) | JSON mode, temperature 0; Gemini as backup provider |
+| LLM | Groq `openai/gpt-oss-120b` (verified Dec 2; Llama 3.3 70B is no longer offered on our account) | JSON mode, temperature 0; Gemini as backup provider. `backend/scripts/check_connections.py` verifies key + model |
 | Embeddings | sentence-transformers `all-MiniLM-L6-v2` | local, free |
 | Frontend | React + Vite + TypeScript + Tailwind + Cytoscape.js | |
 | Tests | pytest | |
@@ -296,7 +296,7 @@ memorymesh/
 ├── CLAUDE.md
 ├── README.md
 ├── LICENSE                     # MIT
-├── .env.example                # GROQ_API_KEY, NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, ...
+├── .env.example                # GROQ_API_KEY, NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD, ...
 ├── backend/
 │   ├── app/
 │   │   ├── main.py             # FastAPI app + routers
