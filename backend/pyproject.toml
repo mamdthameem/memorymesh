@@ -1,0 +1,18 @@
+[project]
+name = "memorymesh-backend"
+version = "0.1.0"
+description = "Conflict-aware long-term memory for AI agents (SNH'26, SNH-AI-03)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+# Lets tests import the package as `app.*` when pytest runs from backend/
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade
+select = ["E", "F", "I", "B", "UP"]

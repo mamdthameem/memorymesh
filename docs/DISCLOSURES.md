@@ -15,6 +15,12 @@ commit that starts using it, with its license and purpose.
 | Name | Version | License | Purpose | Added |
 |---|---|---|---|---|
 | GitHub `.gitignore` template (Python) | — | CC0-1.0 | Base `.gitignore` | Dec 1, 2026 |
+| Python | 3.13 | PSF-2.0 | Backend language | Dec 2, 2026 |
+| Pydantic | 2.14 | MIT | Data models and validation (facts, sources, decisions) | Dec 2, 2026 |
+| pydantic-settings | 2.16 | MIT | Load configuration from environment / `.env` | Dec 2, 2026 |
+| python-dotenv | 1.2 | BSD-3-Clause | Reads `.env` files (installed by pydantic-settings) | Dec 2, 2026 |
+| pytest | 9.2 | MIT | Test runner (dev only) | Dec 2, 2026 |
+| Ruff | 0.17 | MIT | Linter / formatter (dev only) | Dec 2, 2026 |
 
 ## AI models and APIs in use
 
@@ -41,6 +47,6 @@ no company data.
 
 ## Planned (not added yet: move each row up with a verified license when it is actually used)
 
-Python 3.11+, FastAPI, Pydantic v2, Uvicorn, Neo4j Python driver, Neo4j Aura Free,
+FastAPI, Uvicorn, Neo4j Python driver, Neo4j Aura Free,
 sentence-transformers + `all-MiniLM-L6-v2`, Groq API (Llama 3.3 70B or current), Gemini API (backup),
-React, Vite, TypeScript, Tailwind CSS, Cytoscape.js, pytest, ruff, Render, Vercel.
+React, Vite, TypeScript, Tailwind CSS, Cytoscape.js, Render, Vercel.
