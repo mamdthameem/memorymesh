@@ -13,7 +13,8 @@ from tests.helpers import NOW, day, draft, source
 PY = "runs_python_version"
 
 
-def test_server_upgrade_scenario(mesh):
+def test_server_upgrade_scenario(any_mesh):
+    mesh = any_mesh
     deploy_log = source("deploy-log", 0.9, SourceType.SYSTEM_LOG)
     jan = mesh.ingest(
         [

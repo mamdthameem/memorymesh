@@ -70,6 +70,9 @@ class Settings(BaseSettings):
     neo4j_username: str = ""  # same variable name as Aura's downloaded credentials file
     neo4j_password: str = ""
     neo4j_database: str = "neo4j"
+    # All nodes are tagged with this namespace; tests and eval use their own, so they never
+    # touch the demo memory (Aura Free has only one database).
+    neo4j_namespace: str = "main"
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     cors_origins: str = "http://localhost:5173"

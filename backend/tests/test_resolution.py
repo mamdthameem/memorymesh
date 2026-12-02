@@ -199,7 +199,8 @@ def test_undated_contradiction_between_credible_sources_is_a_conflict(mesh):
     assert conflict.fact_ids == [a.fact.id, b.fact.id]
 
 
-def test_user_picks_a_winner_in_the_conflict_inbox(mesh):
+def test_user_picks_a_winner_in_the_conflict_inbox(any_mesh):
+    mesh = any_mesh
     a = ingest_one(mesh, draft("payments-team", "team lead", "Meera"), source("wiki", 0.8))
     b = ingest_one(mesh, draft("payments-team", "team lead", "Arjun"), source("email", 0.8))
     [conflict] = mesh.store.list_conflicts()

@@ -337,6 +337,7 @@ memorymesh/
 - [ ] **Dec 3** — temporal as-of queries, provenance, dependency propagation, retrieval + answer API, demo loader
 - [ ] **Dec 4** — React UI: ingest, graph + timeline slider, Conflict Inbox, chat, fact drawer
 - [ ] **Dec 5** — eval set + baseline + results, deploy (Render/Vercel/Aura), README, architecture diagram, DISCLOSURES, SUBMISSION.md
+  - Deploy the Render API **in the same region as the Aura instance**: from the dev PC an Aura round trip is ~137 ms and an ingest makes 6–10 queries (1–2 s per fact); co-located it is a few ms.
 - [ ] **Dec 6 (morning)** — demo video, check all links in incognito, tag `v1.0-submission`, **submit**
 
 Priority if time runs short: working end-to-end demo path (scenario 1 + 6) > UI polish > extra scenarios > stretch features.
