@@ -332,9 +332,11 @@ memorymesh/
 
 ## 9. Day plan & status
 
-- [ ] **Dec 1** — repo created, LICENSE, .gitignore, README stub, .env.example, this file; accounts: Groq, Neo4j Aura, Render, Vercel
-- [ ] **Dec 2** — data model, MemoryStore + Neo4j, extraction, resolution engine (rules + LLM judge), tests for scenario 1 *(most important day — core engine must work by night)*
+- [x] **Dec 1** — repo created, LICENSE, .gitignore, README stub, .env.example, this file; accounts: Groq, Neo4j Aura (done Dec 2). Render, Vercel: still to create (needed Dec 5)
+- [x] **Dec 2** — data model, MemoryStore + Neo4j, extraction, resolution engine (rules + LLM judge), tests for scenario 1 *(most important day — core engine must work by night)*
+  - Also done early: dependency propagation (`dependencies.py`), as-of filtering (`temporal.py`), Conflict Inbox resolution (`MemoryMesh.resolve_conflict`). 92 tests (Neo4j ones opt-in: `MEMORYMESH_NEO4J_TESTS=1`).
 - [ ] **Dec 3** — temporal as-of queries, provenance, dependency propagation, retrieval + answer API, demo loader
+  - Remaining: FastAPI app + routes (Section 5.6), provenance/history endpoint, embeddings + retrieval + cited answers, naive-RAG baseline hook, demo scenario files + loader
 - [ ] **Dec 4** — React UI: ingest, graph + timeline slider, Conflict Inbox, chat, fact drawer
 - [ ] **Dec 5** — eval set + baseline + results, deploy (Render/Vercel/Aura), README, architecture diagram, DISCLOSURES, SUBMISSION.md
   - Deploy the Render API **in the same region as the Aura instance**: from the dev PC an Aura round trip is ~137 ms and an ingest makes 6–10 queries (1–2 s per fact); co-located it is a few ms.
