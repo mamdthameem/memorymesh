@@ -23,6 +23,8 @@ commit that starts using it, with its license and purpose.
 | Ruff | 0.17 | MIT | Linter / formatter (dev only) | Dec 2, 2026 |
 | Neo4j Python driver | 6.4 | Apache-2.0 AND Python-2.0 | Connect to the Neo4j graph database | Dec 2, 2026 |
 | pytz | 2026.6 | MIT | Timezone data (installed by the Neo4j driver) | Dec 2, 2026 |
+| HTTPX | 0.29 | BSD-3-Clause | HTTP client for the Groq API (timeouts, retries) | Dec 2, 2026 |
+| httpcore, h11, anyio, idna | 1.0 / 0.16 / 4.16 / 3.20 | BSD-3-Clause / MIT / MIT / BSD-3-Clause | Installed by HTTPX | Dec 2, 2026 |
 | certifi | 2026.11 | MPL-2.0 | Mozilla's root certificate list, so the Neo4j Aura TLS certificate verifies on every OS (used unmodified) | Dec 2, 2026 |
 
 ## AI models and APIs in use

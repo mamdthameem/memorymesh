@@ -3,7 +3,9 @@
     FactDraft --normalize--> Fact --match candidates--> resolution.resolve() --> decisions
               --apply: write facts, edges, conflicts, log--> dependency propagation
 
-Step 1 (LLM extraction from raw text) produces FactDrafts and plugs in in front of this.
+Step 1 (LLM extraction from raw text, extraction.py) produces the FactDrafts: see ingest_text().
+Callers that already have structured facts (demo loader, eval) call ingest() directly, so the
+demo keeps working even when the LLM is slow or down.
 """
 
 from __future__ import annotations
@@ -14,6 +16,8 @@ from datetime import datetime
 
 from app.config import THRESHOLDS, Thresholds
 from app.dependencies import propagate_change
+from app.extraction import ExtractionError, extract_facts
+from app.llm import LLMClient
 from app.models import (
     LIVE_STATUSES,
     Action,
@@ -70,7 +74,7 @@ def _day(moment: datetime | None) -> str:
 
 
 class MemoryMesh:
-    """The memory engine. Storage, predicate registry, LLM judge and clock are all injectable."""
+    """The memory engine. Storage, predicate registry, LLM, judge and clock are all injectable."""
 
     def __init__(
         self,
@@ -79,14 +83,33 @@ class MemoryMesh:
         judge: Judge | None = None,
         thresholds: Thresholds = THRESHOLDS,
         clock=utcnow,
+        llm: LLMClient | None = None,  # only needed for ingest_text()
     ) -> None:
         self.store = store
         self.registry = registry or PredicateRegistry()
         self.judge = judge
         self.th = thresholds
         self._clock = clock
+        self.llm = llm
 
     # ================================================================== ingest
+
+    def ingest_text(
+        self, text: str, source: SourceInput, observed_at: datetime | None = None
+    ) -> IngestResult:
+        """Raw text -> LLM extraction (step 1) -> ingest(). Raises ExtractionError on failure."""
+        if self.llm is None:
+            raise ExtractionError("no LLM configured; send structured facts instead")
+        drafts = extract_facts(
+            self.llm,
+            text,
+            as_utc(observed_at) if observed_at else None,
+            self.registry,
+            known_entities=[e.name for e in self.store.list_entities()],
+        )
+        if not source.raw_snippet:  # keep the original words as provenance
+            source = source.model_copy(update={"raw_snippet": text.strip()[:1000]})
+        return self.ingest(drafts, source, observed_at)
 
     def ingest(
         self,
@@ -106,12 +129,24 @@ class MemoryMesh:
             )
         )
         observed_at = as_utc(observed_at) if observed_at else None
+        drafts = list(drafts)
         result = IngestResult(source=stored_source)
+
+        # Pass 1: steps 2-5 for every fact of this message
+        ended: list[Fact] = []
         for draft in drafts:
-            outcome, ended = self._ingest_one(draft, stored_source, observed_at, now)
+            outcome, ended_here = self._ingest_one(draft, stored_source, observed_at, now)
             result.outcomes.append(outcome)
-            for fact in ended:  # step 6: whatever depended on these may now be wrong
-                result.flagged.extend(propagate_change(self.store, fact, self.th))
+            ended.extend(ended_here)
+
+        # Pass 2: dependencies. Done after the whole batch, so a fact may depend on another
+        # fact from the same message ("lib X works because the server runs Python 3.10").
+        for draft, outcome in zip(drafts, result.outcomes, strict=True):
+            outcome.fact = self._link_dependencies(outcome.fact, draft.depends_on, now)
+
+        # Step 6: whatever depended on facts that stopped being current may now be wrong
+        for fact in ended:
+            result.flagged.extend(propagate_change(self.store, fact, self.th))
         return result
 
     def _ingest_one(
@@ -145,7 +180,6 @@ class MemoryMesh:
         decisions = resolve(new, source.trust, candidates, spec, self.judge, self.th)
         # Step 5: write
         fact, ended, log = self._apply(new, decisions, source, summary, now)
-        fact = self._link_dependencies(fact, draft.depends_on, now)
         return IngestOutcome(fact=fact, actions=[e.action for e in log], log=log), ended
 
     # ------------------------------------------------------------------ step 5: apply
@@ -453,3 +487,19 @@ class MemoryMesh:
     def _describe(subject_name: str, fact: Fact) -> str:
         context = f" {fact.context}" if fact.context else ""
         return f"{subject_name} {fact.predicate} = {fact.object}{context} ({_day(fact.valid_from)})"
+
+
+def create_mesh(settings=None) -> MemoryMesh:
+    """The production wiring: Neo4j store (if configured) + Groq LLM for extraction and judge.
+
+    Without a GROQ_API_KEY the engine still runs: rules only, ambiguous cases become CONFLICT,
+    and only structured facts can be ingested.
+    """
+    from app.config import get_settings
+    from app.judge import LLMJudge
+    from app.llm import GroqClient
+    from app.store import create_store
+
+    s = settings or get_settings()
+    llm = GroqClient.from_settings(s) if s.groq_api_key else None
+    return MemoryMesh(create_store(s), judge=LLMJudge(llm) if llm else None, llm=llm)
