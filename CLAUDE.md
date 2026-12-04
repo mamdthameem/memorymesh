@@ -279,7 +279,7 @@ When a fact is superseded/rejected → walk `DEPENDS_ON` edges (BFS, max depth 3
 | API | FastAPI + Pydantic v2 + Uvicorn | |
 | Graph DB | Neo4j Aura Free | graph + built-in vector index. Storage behind a `MemoryStore` interface so a SQLite/NetworkX fallback can be swapped in |
 | LLM | Groq `openai/gpt-oss-120b` (verified Dec 2; Llama 3.3 70B is no longer offered on our account) | JSON mode, temperature 0; Gemini as backup provider. `backend/scripts/check_connections.py` verifies key + model |
-| Embeddings | sentence-transformers `all-MiniLM-L6-v2` | local, free |
+| Embeddings | `all-MiniLM-L6-v2` via fastembed (ONNX, no PyTorch) | local, free; lexical fallback (`EMBEDDING_BACKEND`) for tests/offline |
 | Frontend | React + Vite + TypeScript + Tailwind + Cytoscape.js | |
 | Tests | pytest | |
 | Lint/format | ruff | |
@@ -335,11 +335,16 @@ memorymesh/
 - [x] **Dec 1** — repo created, LICENSE, .gitignore, README stub, .env.example, this file; accounts: Groq, Neo4j Aura (done Dec 2). Render, Vercel: still to create (needed Dec 5)
 - [x] **Dec 2** — data model, MemoryStore + Neo4j, extraction, resolution engine (rules + LLM judge), tests for scenario 1 *(most important day — core engine must work by night)*
   - Also done early: dependency propagation (`dependencies.py`), as-of filtering (`temporal.py`), Conflict Inbox resolution (`MemoryMesh.resolve_conflict`). 92 tests (Neo4j ones opt-in: `MEMORYMESH_NEO4J_TESTS=1`).
-- [ ] **Dec 3** — temporal as-of queries, provenance, dependency propagation, retrieval + answer API, demo loader
-  - Remaining: FastAPI app + routes (Section 5.6), provenance/history endpoint, embeddings + retrieval + cited answers, naive-RAG baseline hook, demo scenario files + loader
-- [ ] **Dec 4** — React UI: ingest, graph + timeline slider, Conflict Inbox, chat, fact drawer
+- [x] **Dec 3** — temporal as-of queries, provenance, dependency propagation, retrieval + answer API, demo loader *(missed on Dec 3, done on Dec 4)*
+  - FastAPI app + all routes of 5.6 (+ `GET /entities`, `GET /demo/scenarios`), retrieval with rule-based question parsing ("in March", "on 2026-06-20", "2 months ago", env context), cited answers (unknown citations stripped, template fallback), naive-RAG baseline (`app/baseline.py`), six demo scenarios in `demo/scenarios/*.json` with pre-extracted facts + expected actions (loading never calls the LLM).
+  - Verified end to end on Aura + Groq + fastembed. 125 tests with `MEMORYMESH_NEO4J_TESTS=1` (every demo scenario also runs on Neo4j).
+- [x] **Dec 4** — React UI: ingest, graph + timeline slider, Conflict Inbox, chat, fact drawer
+  - `frontend/` (Vite + React + TS + Tailwind + Cytoscape). Graph uses a deterministic per-entity cluster layout (versions left→right in time). Slider re-checks validity client-side. Chat has "Compare with naive RAG". Checked in the browser against the real stack.
+  - Run locally: `uvicorn app.main:app --app-dir backend --port 8000` and `npm --prefix frontend run dev` (or `.claude/launch.json`). The "main" Neo4j namespace is seeded with all demo scenarios.
 - [ ] **Dec 5** — eval set + baseline + results, deploy (Render/Vercel/Aura), README, architecture diagram, DISCLOSURES, SUBMISSION.md
   - Deploy the Render API **in the same region as the Aura instance**: from the dev PC an Aura round trip is ~137 ms and an ingest makes 6–10 queries (1–2 s per fact); co-located it is a few ms.
+  - Render free tier has 512 MB RAM: check memory with fastembed loaded. If it does not fit, set `EMBEDDING_BACKEND=lexical` and say so honestly in the README. The model (~87 MB) downloads on first start into `.cache/models`.
+  - Eval honesty note: in the Dec 4 smoke test the baseline LLM answered simple supersede questions correctly (it sees dates in the notes). MemoryMesh's measurable edge is on dependencies (needs_review), conflicts, low-trust rumors, late history and context. The eval set must cover all case types; report whatever the numbers are.
 - [ ] **Dec 6 (morning)** — demo video, check all links in incognito, tag `v1.0-submission`, **submit**
 
 Priority if time runs short: working end-to-end demo path (scenario 1 + 6) > UI polish > extra scenarios > stretch features.
