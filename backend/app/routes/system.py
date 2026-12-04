@@ -12,6 +12,11 @@ from app.views import Lookup, log_view
 router = APIRouter(tags=["system"])
 
 
+@router.get("/")
+def root() -> dict[str, str]:
+    return {"name": "MemoryMesh API", "docs": "/docs", "health": "/health"}
+
+
 @router.get("/health")
 def health(mesh: MeshDep, embedder: EmbedderDep) -> dict[str, Any]:
     """Cheap: no database round trip, so uptime checks stay fast."""

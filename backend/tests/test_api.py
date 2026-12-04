@@ -27,6 +27,7 @@ def loaded(client):
 def test_health(client):
     body = client.get("/health").json()
     assert body["status"] == "ok" and body["store"] == "InMemoryStore" and body["llm"] is None
+    assert client.get("/").json()["docs"] == "/docs"
 
 
 def test_demo_load_all_reports_expected_actions(client):
@@ -71,6 +72,9 @@ def test_graph_as_of(loaded):
         if n["data"]["kind"] == "fact" and n["data"]["predicate"] == "runs_python_version"
     }
     assert valid["3.12"] is False
+    # each fact node carries its window, so the UI slider can re-check validity locally
+    f12 = next(n["data"] for n in g["nodes"] if n["data"].get("object") == "3.12")
+    assert f12["valid_from"].startswith("2026-06-14") and f12["valid_to"] is None
     assert {e["data"]["type"] for e in g["edges"]} >= {"HAS_FACT", "SUPERSEDES", "DEPENDS_ON"}
     assert g["range"]["min"].startswith("2026-01-10")
 

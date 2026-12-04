@@ -35,6 +35,13 @@ commit that starts using it, with its license and purpose.
 | tokenizers, huggingface_hub, hf-xet | 0.23 / 1.33 / 1.8 | Apache-2.0 | Tokenizer and model download (installed by fastembed) | Dec 4, 2026 |
 | NumPy | 2.5 | BSD-3-Clause (+ bundled 0BSD, MIT, Zlib parts) | Vector math (installed by fastembed) | Dec 4, 2026 |
 | Other fastembed dependencies | — | MIT: PyYAML, charset-normalizer, filelock, mmh3, loguru, urllib3, win32-setctime, py-rust-stemmers; Apache-2.0: requests, flatbuffers; BSD-3-Clause: fsspec, protobuf; MIT-CMU: Pillow; MPL-2.0 AND MIT: tqdm | Installed by fastembed; not used directly | Dec 4, 2026 |
+| React, React DOM (+ scheduler) | 19.3 | MIT | Web UI | Dec 4, 2026 |
+| Cytoscape.js | 3.35 | MIT | Memory graph visualization in the UI | Dec 4, 2026 |
+| Vite + @vitejs/plugin-react | 8.4 / 6.3 | MIT | Frontend dev server and build (dev only) | Dec 4, 2026 |
+| TypeScript | 5.9 | Apache-2.0 | Type checking for the UI (dev only) | Dec 4, 2026 |
+| Tailwind CSS + @tailwindcss/vite | 4.3 | MIT | UI styling (dev only; compiled to plain CSS) | Dec 4, 2026 |
+| @types/react, @types/react-dom | 19.3 | MIT | Type definitions (dev only) | Dec 4, 2026 |
+| Other frontend build dependencies | — | MIT (most); MPL-2.0: lightningcss; Apache-2.0: detect-libc; BlueOak-1.0.0: graceful-fs; ISC: picocolors; BSD-3-Clause: source-map-js | Installed by Vite / Tailwind for the build only; not shipped in the app bundle except as compiled output | Dec 4, 2026 |
 
 ## AI models and APIs in use
 
@@ -64,7 +71,7 @@ no company data.
 
 ## Planned (not added yet: move each row up with a verified license when it is actually used)
 
-Gemini API (backup), React, Vite, TypeScript, Tailwind CSS, Cytoscape.js, Render, Vercel.
+Gemini API (backup), Render, Vercel.
 
 Note: the plan said `sentence-transformers` for embeddings; we use the same model through
 fastembed/ONNX instead, because PyTorch does not fit a free 512 MB server.
