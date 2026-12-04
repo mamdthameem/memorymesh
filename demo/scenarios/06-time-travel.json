@@ -1,0 +1,12 @@
+{
+  "id": "time-travel",
+  "order": 6,
+  "title": "Time-travel queries",
+  "description": "Uses the server-upgrade data. The same question gets a different, correct answer depending on the moment it asks about, each with a citation to the fact that was valid then.",
+  "requires": ["server-upgrade"],
+  "questions": [
+    {"question": "What Python version did prod-server-01 run in March?", "expect": "3.10"},
+    {"question": "What Python version does prod-server-01 run now?", "expect": "3.12"},
+    {"question": "What Python version did prod-server-01 run on 2026-06-20?", "expect": "3.12"}
+  ]
+}

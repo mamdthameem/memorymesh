@@ -1,0 +1,29 @@
+{
+  "id": "unresolvable-conflict",
+  "order": 4,
+  "title": "Unresolvable conflict → Conflict Inbox",
+  "description": "Two equally trusted documents give different regions for analytics-db, and neither has a date. No rule can pick a winner, so both facts are kept with lowered confidence and the pair goes to the Conflict Inbox for a human to resolve.",
+  "steps": [
+    {
+      "note": "Architecture doc: analytics-db is in eu-west-1",
+      "text": "Architecture doc: analytics-db is hosted in region eu-west-1.",
+      "source": {"type": "document", "name": "architecture-doc", "trust": 0.8},
+      "facts": [
+        {"subject": "analytics-db", "subject_type": "database", "predicate": "located_in", "object": "eu-west-1"}
+      ],
+      "expect": ["NEW"]
+    },
+    {
+      "note": "Infra sheet: analytics-db is in us-east-1 (no dates, same trust)",
+      "text": "Infra inventory sheet: analytics-db lives in us-east-1.",
+      "source": {"type": "document", "name": "infra-inventory", "trust": 0.8},
+      "facts": [
+        {"subject": "analytics-db", "subject_type": "database", "predicate": "located_in", "object": "us-east-1"}
+      ],
+      "expect": ["CONFLICT"]
+    }
+  ],
+  "questions": [
+    {"question": "Where is analytics-db located?", "expect_warning": "conflicted"}
+  ]
+}

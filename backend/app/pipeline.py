@@ -119,6 +119,7 @@ class MemoryMesh:
     ) -> IngestResult:
         """Store facts from one source. `observed_at` dates every fact that has no own date."""
         now = self._clock()
+        observed_at = as_utc(observed_at) if observed_at else None
         stored_source = self.store.add_source(
             Source(
                 type=source.type,
@@ -126,9 +127,9 @@ class MemoryMesh:
                 trust=source.trust,
                 raw_snippet=source.raw_snippet,
                 created_at=now,
+                observed_at=observed_at,
             )
         )
-        observed_at = as_utc(observed_at) if observed_at else None
         drafts = list(drafts)
         result = IngestResult(source=stored_source)
 

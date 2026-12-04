@@ -109,7 +109,8 @@ class Source(BaseModel):
     type: SourceType
     name: str
     trust: Probability
-    created_at: UTCDateTime = Field(default_factory=utcnow)
+    created_at: UTCDateTime = Field(default_factory=utcnow)  # when we received it
+    observed_at: UTCDateTime | None = None  # when the source says it observed this
     raw_snippet: str = ""
 
 

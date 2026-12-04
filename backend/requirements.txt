@@ -5,3 +5,8 @@ neo4j>=6.0,<7
 # Mozilla root certificates: lets the Neo4j driver verify Aura's TLS cert on Windows too
 certifi>=2024.2.2
 httpx>=0.27,<1
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+# all-MiniLM-L6-v2 through ONNX Runtime (no PyTorch). Optional at runtime: without it the API
+# falls back to the built-in lexical embedder (EMBEDDING_BACKEND=auto).
+fastembed>=0.4,<1

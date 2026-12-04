@@ -182,6 +182,9 @@ class Neo4jStore(MemoryStore):
             Source, "MATCH (s:Source {id: $id, ns: $ns}) RETURN s", read=True, id=source_id
         )
 
+    def list_sources(self) -> list[Source]:
+        return self._many(Source, "MATCH (s:Source {ns: $ns}) RETURN s ORDER BY s.seq")
+
     # ------------------------------------------------------------------ facts
 
     # Links a fact to its subject, its sources and (optionally) its object entity.

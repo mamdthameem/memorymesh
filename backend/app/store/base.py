@@ -45,6 +45,10 @@ class MemoryStore(ABC):
     @abstractmethod
     def get_source(self, source_id: str) -> Source | None: ...
 
+    @abstractmethod
+    def list_sources(self) -> list[Source]:
+        """All sources, oldest first (the naive-RAG baseline reads their raw text)."""
+
     # --- facts ---
     @abstractmethod
     def add_fact(self, fact: Fact) -> Fact:

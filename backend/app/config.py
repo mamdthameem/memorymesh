@@ -47,6 +47,20 @@ class Thresholds(BaseModel):
     # checked against the old one instead of silently piling up next to it.
     default_cardinality: str = "single"
 
+    # --- Retrieval (Section 5.5) ---
+    # How many facts are handed to the answering LLM
+    retrieval_top_k: int = 8
+    # Recency weight halves every this many days between a fact's start and the asked moment.
+    # The floor keeps old-but-still-valid facts (e.g. a team lead named years ago) in play.
+    recency_half_life_days: float = 180.0
+    recency_floor: float = 0.5
+    # Facts reached through one graph hop (not named in the question) count a bit less
+    retrieval_hop_weight: float = 0.7
+    # Facts below this confidence get a "low confidence" warning in answers
+    low_confidence_warning: float = 0.5
+    # How many raw chunks the naive-RAG baseline retrieves
+    baseline_top_k: int = 5
+
 
 THRESHOLDS = Thresholds()
 
@@ -75,6 +89,8 @@ class Settings(BaseSettings):
     neo4j_namespace: str = "main"
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # auto = use the model if it loads, else the lexical fallback; or force "fastembed"/"lexical"
+    embedding_backend: str = "auto"
     cors_origins: str = "http://localhost:5173"
 
 

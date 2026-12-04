@@ -1,0 +1,68 @@
+{
+  "id": "server-upgrade",
+  "order": 1,
+  "title": "Server upgrade: Python 3.10 → 3.12",
+  "description": "The canonical case. prod-server-01 is recorded on Python 3.10, later upgraded to 3.12: the old fact is superseded (kept with its validity window, not deleted), and a library that was only verified against 3.10 is flagged for review. billing-service shows two values coexisting in different environments.",
+  "steps": [
+    {
+      "note": "Deploy log records prod-server-01 on Python 3.10",
+      "text": "2026-01-10 deploy: prod-server-01 provisioned with Python 3.10.",
+      "source": {"type": "system_log", "name": "deploy-log", "trust": 0.9},
+      "observed_at": "2026-01-10T09:00:00Z",
+      "facts": [
+        {"subject": "prod-server-01", "subject_type": "server", "predicate": "runs_python_version", "object": "3.10"}
+      ],
+      "expect": ["NEW"]
+    },
+    {
+      "note": "staging-server-01 is set up on the same version",
+      "text": "2026-01-12 deploy: staging-server-01 provisioned with Python 3.10.",
+      "source": {"type": "system_log", "name": "deploy-log", "trust": 0.9},
+      "observed_at": "2026-01-12T09:00:00Z",
+      "facts": [
+        {"subject": "staging-server-01", "subject_type": "server", "predicate": "runs_python_version", "object": "3.10"}
+      ],
+      "expect": ["NEW"]
+    },
+    {
+      "note": "billing-lib v2 is verified on prod-server-01, which depends on it running Python 3.10",
+      "text": "Release notes: billing-lib v2 is verified on prod-server-01 (tested against its Python 3.10 runtime).",
+      "source": {"type": "document", "name": "release-notes", "trust": 0.85},
+      "observed_at": "2026-02-03T09:00:00Z",
+      "facts": [
+        {
+          "subject": "billing-lib v2", "subject_type": "library", "predicate": "works_on",
+          "object": "prod-server-01", "object_type": "entity",
+          "depends_on": [{"subject": "prod-server-01", "predicate": "runs_python_version", "object": "3.10"}]
+        }
+      ],
+      "expect": ["NEW"]
+    },
+    {
+      "note": "billing-service runs different versions in prod and staging: both are true",
+      "text": "2026-03-05 deploy: billing-service runs Python 3.11 in prod and Python 3.10 in staging.",
+      "source": {"type": "system_log", "name": "deploy-log", "trust": 0.9},
+      "observed_at": "2026-03-05T09:00:00Z",
+      "facts": [
+        {"subject": "billing-service", "subject_type": "service", "predicate": "runs_python_version", "object": "3.11", "context": {"env": "prod"}},
+        {"subject": "billing-service", "subject_type": "service", "predicate": "runs_python_version", "object": "3.10", "context": {"env": "staging"}}
+      ],
+      "expect": ["NEW", "COEXIST"]
+    },
+    {
+      "note": "Ops chat: prod-server-01 upgraded to Python 3.12 (supersedes 3.10, flags billing-lib v2)",
+      "text": "Ananya (ops): finished upgrading prod-server-01 to Python 3.12 today.",
+      "source": {"type": "chat", "name": "ops-chat", "trust": 0.8},
+      "observed_at": "2026-06-14T16:30:00Z",
+      "facts": [
+        {"subject": "prod-server-01", "subject_type": "server", "predicate": "runs_python_version", "object": "3.12"}
+      ],
+      "expect": ["SUPERSEDE"]
+    }
+  ],
+  "questions": [
+    {"question": "What Python version does prod-server-01 run now?", "expect": "3.12"},
+    {"question": "Does billing-lib v2 still work on prod-server-01?", "expect_warning": "needs_review"},
+    {"question": "Which Python version does billing-service run in staging?", "expect": "3.10"}
+  ]
+}

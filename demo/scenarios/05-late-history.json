@@ -1,0 +1,42 @@
+{
+  "id": "late-history",
+  "order": 5,
+  "title": "Late-arriving history",
+  "description": "reporting-server moved from Ubuntu 22.04 (Feb) to 24.04 (Aug). Later, an old audit report arrives saying it ran 23.10 in May. It is inserted into the past (HISTORICAL) instead of overwriting the present: 22.04 Feb-May, 23.10 May-Aug, 24.04 since Aug.",
+  "steps": [
+    {
+      "note": "CMDB snapshot: Ubuntu 22.04",
+      "text": "CMDB snapshot 2026-02-01: reporting-server runs Ubuntu 22.04.",
+      "source": {"type": "api", "name": "cmdb", "trust": 0.85},
+      "observed_at": "2026-02-01T09:00:00Z",
+      "facts": [
+        {"subject": "reporting-server", "subject_type": "server", "predicate": "runs_os", "object": "Ubuntu 22.04"}
+      ],
+      "expect": ["NEW"]
+    },
+    {
+      "note": "CMDB snapshot: Ubuntu 24.04",
+      "text": "CMDB snapshot 2026-08-03: reporting-server runs Ubuntu 24.04.",
+      "source": {"type": "api", "name": "cmdb", "trust": 0.85},
+      "observed_at": "2026-08-03T09:00:00Z",
+      "facts": [
+        {"subject": "reporting-server", "subject_type": "server", "predicate": "runs_os", "object": "Ubuntu 24.04"}
+      ],
+      "expect": ["SUPERSEDE"]
+    },
+    {
+      "note": "An old audit report arrives late: Ubuntu 23.10 in May",
+      "text": "Audit report (May 2026, uploaded late): reporting-server was running Ubuntu 23.10 on 2026-05-10.",
+      "source": {"type": "document", "name": "audit-report", "trust": 0.8},
+      "observed_at": "2026-05-10T09:00:00Z",
+      "facts": [
+        {"subject": "reporting-server", "subject_type": "server", "predicate": "runs_os", "object": "Ubuntu 23.10"}
+      ],
+      "expect": ["HISTORICAL"]
+    }
+  ],
+  "questions": [
+    {"question": "What OS did reporting-server run in June?", "expect": "23.10"},
+    {"question": "What OS does reporting-server run now?", "expect": "24.04"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "duplicate-corroboration",
+  "order": 2,
+  "title": "Duplicate corroboration",
+  "description": "Two independent sources report the same owner. Instead of storing the fact twice, MemoryMesh keeps one fact with two sources, and its confidence rises (1 - (1 - 0.7) x (1 - 0.8) = 0.94).",
+  "steps": [
+    {
+      "note": "The team wiki says the identity team owns auth-service",
+      "text": "Team wiki: auth-service is owned by the identity team.",
+      "source": {"type": "document", "name": "team-wiki", "trust": 0.7},
+      "observed_at": "2026-03-02T09:00:00Z",
+      "facts": [
+        {"subject": "auth-service", "subject_type": "service", "predicate": "has_owner", "object": "identity-team", "object_type": "entity"}
+      ],
+      "expect": ["NEW"]
+    },
+    {
+      "note": "The service catalog says the same thing: one fact, two sources",
+      "text": "Service catalog API: auth-service owner = identity-team.",
+      "source": {"type": "api", "name": "service-catalog", "trust": 0.8},
+      "observed_at": "2026-04-20T09:00:00Z",
+      "facts": [
+        {"subject": "auth-service", "subject_type": "service", "predicate": "has_owner", "object": "identity-team", "object_type": "entity"}
+      ],
+      "expect": ["DUPLICATE"]
+    }
+  ],
+  "questions": [
+    {"question": "Who owns auth-service?", "expect": "identity-team"}
+  ]
+}

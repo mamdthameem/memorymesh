@@ -1,0 +1,31 @@
+{
+  "id": "low-trust-rumor",
+  "order": 3,
+  "title": "Low-trust rumor is rejected",
+  "description": "The HR system (trust 0.95) says Meera leads the Payments team. A low-trust chat message (trust 0.3) claims it is Ravi. The rumor is rejected with a reason and kept for the record; it never overwrites the trusted fact.",
+  "steps": [
+    {
+      "note": "HR system: Meera is Team Lead of Payments",
+      "text": "HR system record: Meera is Team Lead of the Payments team.",
+      "source": {"type": "api", "name": "hr-system", "trust": 0.95},
+      "observed_at": "2026-02-01T09:00:00Z",
+      "facts": [
+        {"subject": "payments-team", "subject_type": "team", "predicate": "has_team_lead", "object": "Meera", "object_type": "entity"}
+      ],
+      "expect": ["NEW"]
+    },
+    {
+      "note": "A rumor in a chat channel says Ravi: rejected",
+      "text": "Heard in #random: Ravi is the new Team Lead of Payments now.",
+      "source": {"type": "chat", "name": "random-channel", "trust": 0.3},
+      "observed_at": "2026-07-08T13:00:00Z",
+      "facts": [
+        {"subject": "payments-team", "subject_type": "team", "predicate": "has_team_lead", "object": "Ravi", "object_type": "entity"}
+      ],
+      "expect": ["REJECT"]
+    }
+  ],
+  "questions": [
+    {"question": "Who is the team lead of the payments team?", "expect": "meera"}
+  ]
+}

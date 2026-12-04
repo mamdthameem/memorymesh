@@ -26,12 +26,22 @@ commit that starts using it, with its license and purpose.
 | HTTPX | 0.29 | BSD-3-Clause | HTTP client for the Groq API (timeouts, retries) | Dec 2, 2026 |
 | httpcore, h11, anyio, idna | 1.0 / 0.16 / 4.16 / 3.20 | BSD-3-Clause / MIT / MIT / BSD-3-Clause | Installed by HTTPX | Dec 2, 2026 |
 | certifi | 2026.11 | MPL-2.0 | Mozilla's root certificate list, so the Neo4j Aura TLS certificate verifies on every OS (used unmodified) | Dec 2, 2026 |
+| FastAPI | 0.165 | MIT | HTTP API (routes, validation, OpenAPI docs) | Dec 4, 2026 |
+| Starlette | 1.10 | BSD-3-Clause | ASGI toolkit under FastAPI; its TestClient is used in API tests | Dec 4, 2026 |
+| Uvicorn | 0.55 | BSD-3-Clause | ASGI server that runs the API | Dec 4, 2026 |
+| click, colorama, annotated-doc, typing-inspection | 8.5 / 0.4.6 / 0.0.7 / 0.4 | BSD-3-Clause / BSD-3-Clause / MIT / MIT | Installed by FastAPI / Uvicorn | Dec 4, 2026 |
+| fastembed | 0.9 | Apache-2.0 | Runs the `all-MiniLM-L6-v2` embedding model with ONNX Runtime, without PyTorch (fits a small server) | Dec 4, 2026 |
+| ONNX Runtime | 1.32 | MIT | Inference engine used by fastembed | Dec 4, 2026 |
+| tokenizers, huggingface_hub, hf-xet | 0.23 / 1.33 / 1.8 | Apache-2.0 | Tokenizer and model download (installed by fastembed) | Dec 4, 2026 |
+| NumPy | 2.5 | BSD-3-Clause (+ bundled 0BSD, MIT, Zlib parts) | Vector math (installed by fastembed) | Dec 4, 2026 |
+| Other fastembed dependencies | — | MIT: PyYAML, charset-normalizer, filelock, mmh3, loguru, urllib3, win32-setctime, py-rust-stemmers; Apache-2.0: requests, flatbuffers; BSD-3-Clause: fsspec, protobuf; MIT-CMU: Pillow; MPL-2.0 AND MIT: tqdm | Installed by fastembed; not used directly | Dec 4, 2026 |
 
 ## AI models and APIs in use
 
 | Name | Provider | License / terms | Purpose | Added |
 |---|---|---|---|---|
 | gpt-oss-120b (`openai/gpt-oss-120b`) | OpenAI open-weight model, served by Groq | Apache-2.0 (model weights); Groq API terms | Fact extraction, LLM judge for ambiguous conflicts, answer generation | Dec 2, 2026 |
+| all-MiniLM-L6-v2 (`sentence-transformers/all-MiniLM-L6-v2`, ONNX export `Qdrant/all-MiniLM-L6-v2-onnx`, fetched by fastembed from Hugging Face) | sentence-transformers / Hugging Face | Apache-2.0 | Text embeddings for semantic ranking in retrieval and in the naive-RAG baseline. Runs locally | Dec 4, 2026 |
 
 ## Cloud services in use
 
@@ -48,11 +58,13 @@ no company data.
 
 | Name | Origin | Purpose | Added |
 |---|---|---|---|
-| *(none yet)* | | | |
+| Demo scenarios (`demo/scenarios/*.json`) | Written for this project; fictional servers, teams and people | The six demo cases of the live demo and their tests | Dec 4, 2026 |
 
 ---
 
 ## Planned (not added yet: move each row up with a verified license when it is actually used)
 
-FastAPI, Uvicorn, sentence-transformers + `all-MiniLM-L6-v2`, Gemini API (backup),
-React, Vite, TypeScript, Tailwind CSS, Cytoscape.js, Render, Vercel.
+Gemini API (backup), React, Vite, TypeScript, Tailwind CSS, Cytoscape.js, Render, Vercel.
+
+Note: the plan said `sentence-transformers` for embeddings; we use the same model through
+fastembed/ONNX instead, because PyTorch does not fit a free 512 MB server.

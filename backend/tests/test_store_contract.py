@@ -56,6 +56,7 @@ def test_entities_round_trip_and_find_by_alias(any_store):
 def test_short_ids_are_sequential(any_store):
     e, s = _entity(any_store), _source(any_store)
     assert s.short_id == "S1"
+    assert [x.short_id for x in any_store.list_sources()] == ["S1"]
     assert [_fact(any_store, e, str(i), s).short_id for i in range(3)] == ["F1", "F2", "F3"]
 
 

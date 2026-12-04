@@ -64,6 +64,9 @@ class InMemoryStore(MemoryStore):
         source = self._sources.get(source_id)
         return _copy(source) if source else None
 
+    def list_sources(self) -> list[Source]:
+        return [_copy(s) for s in self._sources.values()]
+
     # --- facts ---
     def add_fact(self, fact: Fact) -> Fact:
         fact = _copy(fact)

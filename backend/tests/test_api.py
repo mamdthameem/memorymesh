@@ -1,0 +1,136 @@
+"""HTTP API end to end, on an in-memory store with a lexical embedder and no LLM."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.embeddings import LexicalEmbedder
+from app.main import create_app
+from app.pipeline import MemoryMesh
+from app.store.memory_store import InMemoryStore
+from tests.helpers import NOW
+
+
+@pytest.fixture
+def client():
+    mesh = MemoryMesh(InMemoryStore(), clock=lambda: NOW)
+    with TestClient(create_app(mesh=mesh, embedder=LexicalEmbedder())) as c:
+        yield c
+
+
+@pytest.fixture
+def loaded(client):
+    r = client.post("/demo/load/all")
+    assert r.status_code == 200
+    return client
+
+
+def test_health(client):
+    body = client.get("/health").json()
+    assert body["status"] == "ok" and body["store"] == "InMemoryStore" and body["llm"] is None
+
+
+def test_demo_load_all_reports_expected_actions(client):
+    body = client.post("/demo/load/all").json()
+    assert body["loaded"][0] == "server-upgrade" and len(body["loaded"]) == 6
+    assert all(step["ok"] for s in body["report"] for step in s["steps"])
+    assert client.post("/demo/load/nope").status_code == 404
+    assert len(client.get("/demo/scenarios").json()) == 6
+
+
+def test_facts_filters_and_detail(loaded):
+    facts = loaded.get("/facts", params={"entity": "Prod Server 01"}).json()
+    assert {f["object"] for f in facts} == {"3.10", "3.12"}
+    march = loaded.get(
+        "/facts", params={"entity": "prod-server-01", "as_of": "2026-03-15T00:00:00Z"}
+    ).json()
+    assert [f["object"] for f in march] == ["3.10"]
+
+    old = next(f for f in facts if f["object"] == "3.10")
+    detail = loaded.get(f"/facts/{old['short_id']}").json()
+    assert detail["fact"]["status"] == "superseded"
+    assert [h["object"] for h in detail["history"]] == ["3.10", "3.12"]
+    assert detail["sources"][0]["name"] == "deploy-log"
+    assert any(r["label"] == "superseded by" for r in detail["relations"])
+    assert loaded.get("/facts/F999").status_code == 404
+
+
+def test_timeline_and_entities(loaded):
+    timeline = loaded.get("/entities/reporting-server/timeline").json()
+    [runs_os] = timeline["predicates"]
+    objects = [f["object"] for f in runs_os["versions"]]
+    assert objects == ["Ubuntu 22.04", "Ubuntu 23.10", "Ubuntu 24.04"]
+    names = {e["name"] for e in loaded.get("/entities").json()}
+    assert {"prod-server-01", "payments-team", "meera"} <= names
+
+
+def test_graph_as_of(loaded):
+    g = loaded.get("/graph", params={"as_of": "2026-03-15T00:00:00Z"}).json()
+    valid = {
+        n["data"]["object"]: n["data"]["valid_at"]
+        for n in g["nodes"]
+        if n["data"]["kind"] == "fact" and n["data"]["predicate"] == "runs_python_version"
+    }
+    assert valid["3.12"] is False
+    assert {e["data"]["type"] for e in g["edges"]} >= {"HAS_FACT", "SUPERSEDES", "DEPENDS_ON"}
+    assert g["range"]["min"].startswith("2026-01-10")
+
+
+def test_conflict_inbox_resolve(loaded):
+    open_ = loaded.get("/conflicts").json()
+    assert len(open_) == 1
+    conflict = open_[0]
+    winner = conflict["facts"][1]["short_id"]
+    r = loaded.post(f"/conflicts/{conflict['short_id']}/resolve", json={"winner_fact_id": winner})
+    assert r.status_code == 200
+    assert loaded.get("/conflicts").json() == []
+    again = loaded.post(f"/conflicts/{conflict['id']}/resolve", json={"winner_fact_id": None})
+    assert again.status_code == 409
+
+
+def test_query_with_citations_and_compare(loaded):
+    body = loaded.post(
+        "/query",
+        json={"question": "What Python version did prod-server-01 run in March?", "compare": True},
+    ).json()
+    assert "3.10" in body["answer"] and body["time_phrase"] == "in march"
+    assert body["cited"] and body["facts"][0]["cited"]
+    assert body["baseline"]["answered_by"] == "template" and body["baseline"]["chunks"]
+
+
+def test_query_context_override(loaded):
+    body = loaded.post(
+        "/query",
+        json={"question": "billing-service python version", "context": {"env": "staging"}},
+    ).json()
+    assert body["context"] == {"env": "staging"}
+    assert [f["object"] for f in body["facts"] if f["subject"] == "billing-service"] == ["3.10"]
+
+
+def test_ingest_structured_facts_and_log(client):
+    payload = {
+        "text": "inventory: cache-01 runs Redis 7",
+        "facts": [{"subject": "cache-01", "predicate": "has_version", "object": "7"}],
+        "source": {"type": "api", "name": "inventory", "trust": 0.9},
+        "observed_at": "2026-05-01T00:00:00Z",
+    }
+    body = client.post("/ingest", json=payload).json()
+    assert body["results"][0]["actions"] == ["NEW"]
+    assert body["source"]["raw_snippet"] == "inventory: cache-01 runs Redis 7"
+    payload["facts"][0]["object"] = "7.2"
+    body = client.post("/ingest", json=payload).json()
+    assert body["results"][0]["actions"] == ["REFINE"]
+    log = client.get("/log").json()
+    assert [e["action"] for e in log] == ["REFINE", "NEW"]  # newest first
+
+
+def test_ingest_text_without_llm_is_a_clear_error(client):
+    r = client.post(
+        "/ingest", json={"text": "hello", "source": {"type": "chat", "name": "x", "trust": 0.5}}
+    )
+    assert r.status_code == 502 and "facts" in r.json()["detail"]
+    assert (
+        client.post(
+            "/ingest", json={"source": {"type": "chat", "name": "x", "trust": 0.5}}
+        ).status_code
+        == 422
+    )
