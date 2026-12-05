@@ -521,13 +521,27 @@ def main() -> None:
             "grader": grader.report() if grader else None,
             "requests_per_ingest": round(meters["ingest"].requests / steps, 3) if steps else None,
         }
+        # Cached answers return in milliseconds: then query times say nothing about the LLM
+        answers = meters["answer"].requests + meters["baseline"].requests
+        cached = meters["answer"].cache_hits + meters["baseline"].cache_hits
+        metrics["llm"]["answers_from_cache"] = _rate(cached, answers)
+        if answers and cached / answers > 0.1:
+            metrics["llm"]["latency_note"] = (
+                f"{cached}/{answers} answers came from the disk cache: "
+                "avg_query_seconds is NOT LLM latency"
+            )
+            print()
+            print(f"Note: {metrics['llm']['latency_note']}")
 
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     report = {
         "run_id": run_id,
         "created_at": datetime.now(UTC).isoformat(),
         "git_commit": _git("rev-parse", "--short", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain", "--", "backend", "eval")),
+        # uncommitted changes to tracked code (earlier results files do not count)
+        "git_dirty": bool(
+            _git("status", "--porcelain", "--untracked-files=no", "--", "backend", "eval")
+        ),
         "config": {
             "mode": "extract" if args.extract else "structured",
             "llm": None if args.no_llm else settings.groq_model,
