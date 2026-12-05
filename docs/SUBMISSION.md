@@ -11,8 +11,9 @@ box, so GitHub's copy button copies it as plain text.
 
 ## Before pressing Submit
 
-- [ ] Registration ID at hand
-- [ ] Demo video uploaded (YouTube unlisted, or Drive with "anyone with the link"); link added below and in the README
+- [ ] Registration ID and Project ID at hand
+- [ ] Deck: name and Project ID filled in on slide 1, exported to PDF, uploaded to Google Drive with "Anyone with the link can view"
+- [ ] Demo video (5 minutes at most) uploaded (YouTube unlisted, or Drive with "anyone with the link"); link added below and in the README
 - [ ] Every link below opened in an incognito window: UI, API docs, repo, video
 - [ ] Live memory shows the demo (if not: **Load demo** with "All demo scenarios")
 - [ ] Submitted commit tagged `v1.0-submission` and pushed
@@ -25,6 +26,7 @@ box, so GitHub's copy button copies it as plain text.
 |---|---|
 | Participant name | M A Mohamed Thameem |
 | Registration ID | **fill in on the form** |
+| Project ID | **fill in on the form** |
 | Track | AI |
 | Problem statement | SNH-AI-03: MemoryMesh: Conflict-Aware Long-Term AI Memory |
 | Project title | MemoryMesh: Conflict-Aware Long-Term Memory for AI Agents |
@@ -36,11 +38,14 @@ box, so GitHub's copy button copies it as plain text.
 | GitHub repository (public) | https://github.com/mamdthameem/memorymesh |
 | Live demo (UI) | https://memorymesh-frontend.vercel.app |
 | API (interactive docs) | https://memorymesh-api-fqvz.onrender.com/docs |
-| Demo video | **fill in on Dec 6** |
+| Demo video (max 5 min) | **fill in on Dec 6** |
+| PPT (Google Drive link to the PDF) | **fill in on the form** (the deck is kept outside the repo, in the ignored `submission/` folder) |
 | Documentation | https://github.com/mamdthameem/memorymesh#readme |
 | Architecture | https://github.com/mamdthameem/memorymesh/blob/main/docs/architecture.md |
 | Evaluation method and results | https://github.com/mamdthameem/memorymesh/blob/main/eval/README.md |
 | Disclosures | https://github.com/mamdthameem/memorymesh/blob/main/docs/DISCLOSURES.md |
+
+The form has no separate field for the live demo, so its link goes in the deck (slides 1, 14 and 19), the README and the note below.
 
 Note for evaluators (paste it wherever the form allows a note):
 
@@ -115,7 +120,7 @@ The web UI shows the memory graph with a timeline slider ("what was true on this
 - LLM: gpt-oss-120b served by Groq (JSON mode, temperature 0, timeouts, validation, disk cache)
 - Embeddings: all-MiniLM-L6-v2 via fastembed (ONNX, runs locally on CPU)
 - Frontend: React, Vite, TypeScript, Tailwind CSS, Cytoscape.js
-- Quality: pytest (115 tests offline, 17 more against Neo4j), ruff
+- Quality: pytest (118 tests offline, 17 more against Neo4j), ruff
 - Hosting: Render (API, Singapore, same region as the database), Vercel (UI), Neo4j Aura Free (database)
 ```
 
@@ -199,7 +204,7 @@ The contradiction engine, temporal logic, dependency propagation, retrieval, eva
 
 ```text
 - The evaluation cases were written by the same developer who wrote the rules; results show the specification is implemented, not performance on unseen data.
-- End-to-end evaluation with LLM extraction from raw text (run_eval.py --extract) has not been run yet; the reported run uses pre-extracted facts.
+- The QA evaluation uses pre-extracted facts; the full 44-case run with LLM extraction from raw text (run_eval.py --extract) has not been run. Raw-text extraction was measured on three demo scenarios (eval/results/usage-20261205T155333Z.json): 8 of 9 inputs gave the expected decisions; in the ninth the LLM extracted one extra fact.
 - A query loads the namespace's facts and filters time and context in Python: fine at demo scale (hundreds to a few thousand facts). The scaling path (filters in Cypher, a Neo4j vector index, embeddings stored at write time, per-entity locking) is in docs/architecture.md.
 - Free hosting: the API sleeps when idle and takes up to a minute to wake up; the Aura Free database can pause when idle.
 - The live demo memory is shared, so anyone can change or reset it ("Load demo" restores it).
