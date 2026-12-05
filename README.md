@@ -13,6 +13,7 @@ Submission for the Specto National Hackathon 2026 (SNH'26), **AI track**, proble
 | Architecture | [`docs/architecture.md`](docs/architecture.md) |
 | Evaluation | [`eval/README.md`](eval/README.md) · results in [`eval/results/`](eval/results/) |
 | Disclosures | [`docs/DISCLOSURES.md`](docs/DISCLOSURES.md) |
+| Submission text | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
 
 ---
 
