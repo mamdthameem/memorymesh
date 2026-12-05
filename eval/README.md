@@ -128,6 +128,36 @@ All runs are kept. Every run on Dec 5, 2026 used the same 44 cases.
 | `20261205T054126Z.json` | `4ff8ab5` | Grader fixed. Same answers (from the cache); only those 4 verdicts changed, from `no_answer` to `correct`. `git_dirty` was wrongly `true` (it counted the untracked run-1 file) |
 | `20261205T054227Z.json` | `5e2e38e` | Same as above with honest metadata (`git_dirty` ignores untracked files; cached latency flagged). **Reference run** |
 
+## Token usage and end-to-end latency (live LLM, raw text)
+
+`eval/measure_usage.py` runs three demo scenarios the way a real user would: every input goes in
+as **raw text** (LLM fact extraction → rules → graph write → propagation) and every demo question
+is answered by the LLM. The LLM cache is off, so every request goes to Groq. Token counts are the
+ones the API reports (completion tokens include the model's hidden reasoning tokens).
+
+```bash
+python eval/measure_usage.py             # scenarios 1, 3 and 4, 65 s pause between them
+```
+
+Reference: [`results/usage-20261205T155333Z.json`](results/usage-20261205T155333Z.json) (commit
+`a830d5b`, `openai/gpt-oss-120b`, in-memory store, developer laptop, CPU only):
+
+| Scenario | Inputs | Ingest tokens | s / input | Questions | Answer tokens | s / question | Actions as expected |
+|---|---|---|---|---|---|---|---|
+| Server upgrade | 5 | 4,655 | 0.89 | 3 | 1,553 | 0.71 | 4/5 inputs |
+| Low-trust rumor | 2 | 1,749 | 1.12 | 1 | 395 | 0.60 | 2/2 |
+| Unresolvable conflict | 2 | 1,691 | 0.67 | 1 | 517 | 0.72 | 2/2 |
+
+One LLM request per input (extraction) and one per question; the rules decided every case, so the
+LLM judge was never called. The one miss: on server-upgrade step 3 the LLM extracted two facts
+from the release note instead of one (both stored as NEW); the expected facts and decisions were
+still all there and all three answers were right, including the `needs_review` warning.
+
+Run history: [`usage-20261205T155029Z.json`](results/usage-20261205T155029Z.json) ran the three
+scenarios back to back and hit Groq's free-tier tokens-per-minute limit (HTTP 429) on the
+conflict scenario's second input, so that scenario is invalid in that file. The `--pause`
+option was added and the run repeated; the first two scenarios agree within a few tokens.
+
 ## Limits (read before quoting numbers)
 
 - The cases were written by the same developer who wrote the rules, from the spec in CLAUDE.md

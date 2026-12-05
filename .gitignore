@@ -251,3 +251,7 @@ Thumbs.db
 
 # NOTE: eval/results/ is deliberately NOT ignored: README metrics must
 # point to a committed results file (CLAUDE.md, rule 5).
+
+# Submission deck and exports (shared via Google Drive, not the repo; they carry the
+# participant name and project ID)
+submission/

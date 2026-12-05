@@ -1,0 +1,273 @@
+{
+  "run_id": "20261205T155333Z",
+  "created_at": "2026-12-05T15:53:34.510571+00:00",
+  "git_commit": "a830d5b",
+  "config": {
+    "llm": "openai/gpt-oss-120b",
+    "llm_cache": "off (every request sent to Groq)",
+    "embedder": "sentence-transformers/all-MiniLM-L6-v2 (fastembed / ONNX)",
+    "store": "in-memory (same engine code as the Neo4j store)",
+    "machine": "developer laptop, CPU only; the LLM runs on Groq's servers",
+    "pause_between_scenarios_s": 65.0
+  },
+  "scenarios": [
+    {
+      "id": "server-upgrade",
+      "title": "Server upgrade: Python 3.10 → 3.12",
+      "inputs": 5,
+      "questions": 3,
+      "ingest": {
+        "requests": 5,
+        "cache_hits": 0,
+        "errors": 0,
+        "seconds": 4.45,
+        "prompt_tokens": 3796,
+        "completion_tokens": 859,
+        "total_tokens": 4655,
+        "seconds_total": 4.46,
+        "seconds_per_input": 0.89,
+        "actions_as_expected": 4
+      },
+      "answer": {
+        "requests": 3,
+        "cache_hits": 0,
+        "errors": 0,
+        "seconds": 2.06,
+        "prompt_tokens": 1294,
+        "completion_tokens": 259,
+        "total_tokens": 1553,
+        "seconds_per_question": 0.71
+      },
+      "total_tokens": 6208,
+      "steps": [
+        {
+          "text": "2026-01-10 deploy: prod-server-01 provisioned with Python 3.10.",
+          "expected": [
+            "NEW"
+          ],
+          "actual": [
+            "NEW"
+          ],
+          "seconds": 0.994,
+          "error": ""
+        },
+        {
+          "text": "2026-01-12 deploy: staging-server-01 provisioned with Python 3.10.",
+          "expected": [
+            "NEW"
+          ],
+          "actual": [
+            "NEW"
+          ],
+          "seconds": 0.744,
+          "error": ""
+        },
+        {
+          "text": "Release notes: billing-lib v2 is verified on prod-server-01 (tested against its Python 3.10 runtime).",
+          "expected": [
+            "NEW"
+          ],
+          "actual": [
+            "NEW",
+            "NEW"
+          ],
+          "seconds": 1.284,
+          "error": ""
+        },
+        {
+          "text": "2026-03-05 deploy: billing-service runs Python 3.11 in prod and Python 3.10 in staging.",
+          "expected": [
+            "NEW",
+            "COEXIST"
+          ],
+          "actual": [
+            "NEW",
+            "COEXIST"
+          ],
+          "seconds": 0.796,
+          "error": ""
+        },
+        {
+          "text": "Ananya (ops): finished upgrading prod-server-01 to Python 3.12 today.",
+          "expected": [
+            "SUPERSEDE"
+          ],
+          "actual": [
+            "SUPERSEDE"
+          ],
+          "seconds": 0.64,
+          "error": ""
+        }
+      ],
+      "answers": [
+        {
+          "question": "What Python version does prod-server-01 run now?",
+          "answer": "prod-server-01 runs Python version 3.12 [F7].",
+          "answered_by": "llm",
+          "cited": [
+            "F7"
+          ],
+          "warnings": [],
+          "seconds": 0.689
+        },
+        {
+          "question": "Does billing-lib v2 still work on prod-server-01?",
+          "answer": "Billing-lib v2 is reported to work on prod-server-01, but this claim is marked as NEEDS_REVIEW due to changed dependencies, so its current status is uncertain. [F4][F3]",
+          "answered_by": "llm",
+          "cited": [
+            "F4",
+            "F3"
+          ],
+          "warnings": [
+            "needs_review"
+          ],
+          "seconds": 0.749
+        },
+        {
+          "question": "Which Python version does billing-service run in staging?",
+          "answer": "billing-service runs Python version 3.10 in the staging environment [F6].",
+          "answered_by": "llm",
+          "cited": [
+            "F6"
+          ],
+          "warnings": [],
+          "seconds": 0.696
+        }
+      ]
+    },
+    {
+      "id": "low-trust-rumor",
+      "title": "Low-trust rumor is rejected",
+      "inputs": 2,
+      "questions": 1,
+      "ingest": {
+        "requests": 2,
+        "cache_hits": 0,
+        "errors": 0,
+        "seconds": 2.23,
+        "prompt_tokens": 1490,
+        "completion_tokens": 259,
+        "total_tokens": 1749,
+        "seconds_total": 2.24,
+        "seconds_per_input": 1.12,
+        "actions_as_expected": 2
+      },
+      "answer": {
+        "requests": 1,
+        "cache_hits": 0,
+        "errors": 0,
+        "seconds": 0.58,
+        "prompt_tokens": 352,
+        "completion_tokens": 43,
+        "total_tokens": 395,
+        "seconds_per_question": 0.6
+      },
+      "total_tokens": 2144,
+      "steps": [
+        {
+          "text": "HR system record: Meera is Team Lead of the Payments team.",
+          "expected": [
+            "NEW"
+          ],
+          "actual": [
+            "NEW"
+          ],
+          "seconds": 1.555,
+          "error": ""
+        },
+        {
+          "text": "Heard in #random: Ravi is the new Team Lead of Payments now.",
+          "expected": [
+            "REJECT"
+          ],
+          "actual": [
+            "REJECT"
+          ],
+          "seconds": 0.681,
+          "error": ""
+        }
+      ],
+      "answers": [
+        {
+          "question": "Who is the team lead of the payments team?",
+          "answer": "The payments team lead is Meera [F1].",
+          "answered_by": "llm",
+          "cited": [
+            "F1"
+          ],
+          "warnings": [],
+          "seconds": 0.597
+        }
+      ]
+    },
+    {
+      "id": "unresolvable-conflict",
+      "title": "Unresolvable conflict → Conflict Inbox",
+      "inputs": 2,
+      "questions": 1,
+      "ingest": {
+        "requests": 2,
+        "cache_hits": 0,
+        "errors": 0,
+        "seconds": 1.34,
+        "prompt_tokens": 1476,
+        "completion_tokens": 215,
+        "total_tokens": 1691,
+        "seconds_total": 1.34,
+        "seconds_per_input": 0.67,
+        "actions_as_expected": 2
+      },
+      "answer": {
+        "requests": 1,
+        "cache_hits": 0,
+        "errors": 0,
+        "seconds": 0.7,
+        "prompt_tokens": 418,
+        "completion_tokens": 99,
+        "total_tokens": 517,
+        "seconds_per_question": 0.72
+      },
+      "total_tokens": 2208,
+      "steps": [
+        {
+          "text": "Architecture doc: analytics-db is hosted in region eu-west-1.",
+          "expected": [
+            "NEW"
+          ],
+          "actual": [
+            "NEW"
+          ],
+          "seconds": 0.861,
+          "error": ""
+        },
+        {
+          "text": "Infra inventory sheet: analytics-db lives in us-east-1.",
+          "expected": [
+            "CONFLICT"
+          ],
+          "actual": [
+            "CONFLICT"
+          ],
+          "seconds": 0.48,
+          "error": ""
+        }
+      ],
+      "answers": [
+        {
+          "question": "Where is analytics-db located?",
+          "answer": "analytics-db is reported to be in us-east-1 according to one source, while another source places it in eu-west-1 [F2][F1].",
+          "answered_by": "llm",
+          "cited": [
+            "F2",
+            "F1"
+          ],
+          "warnings": [
+            "conflicted",
+            "low_confidence"
+          ],
+          "seconds": 0.716
+        }
+      ]
+    }
+  ]
+}
