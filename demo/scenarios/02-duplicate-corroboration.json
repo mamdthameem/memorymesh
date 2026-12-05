@@ -3,6 +3,7 @@
   "order": 2,
   "title": "Duplicate corroboration",
   "description": "Two independent sources report the same owner. Instead of storing the fact twice, MemoryMesh keeps one fact with two sources, and its confidence rises (1 - (1 - 0.7) x (1 - 0.8) = 0.94).",
+  "look_for": "auth-service has a single ownership fact even though two sources reported it. Click it: the fact details list both sources, and the confidence (0.94) is higher than either source's trust on its own (0.7 and 0.8).",
   "steps": [
     {
       "note": "The team wiki says the identity team owns auth-service",

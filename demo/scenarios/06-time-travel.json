@@ -3,6 +3,7 @@
   "order": 6,
   "title": "Time-travel queries",
   "description": "Uses the server-upgrade data. The same question gets a different, correct answer depending on the moment it asks about, each with a citation to the fact that was valid then.",
+  "look_for": "Drag the timeline under the graph to March: prod-server-01's 3.10 fact lights up and 3.12 fades. Ask the March question and the answer is 3.10, with a note that this fact is no longer current. Ask about now and the answer is 3.12.",
   "requires": ["server-upgrade"],
   "questions": [
     {"question": "What Python version did prod-server-01 run in March?", "expect": "3.10"},

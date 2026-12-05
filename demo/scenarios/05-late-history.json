@@ -3,6 +3,7 @@
   "order": 5,
   "title": "Late-arriving history",
   "description": "reporting-server moved from Ubuntu 22.04 (Feb) to 24.04 (Aug). Later, an old audit report arrives saying it ran 23.10 in May. It is inserted into the past (HISTORICAL) instead of overwriting the present: 22.04 Feb-May, 23.10 May-Aug, 24.04 since Aug.",
+  "look_for": "reporting-server's versions run left to right in time: Ubuntu 22.04, then 23.10, then 24.04. The 23.10 report arrived last, but it was slotted into the past (HISTORICAL) instead of replacing the current 24.04. Ask what it ran in June: 23.10. Ask about now: 24.04.",
   "steps": [
     {
       "note": "CMDB snapshot: Ubuntu 22.04",

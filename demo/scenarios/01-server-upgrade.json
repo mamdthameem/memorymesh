@@ -3,6 +3,7 @@
   "order": 1,
   "title": "Server upgrade: Python 3.10 → 3.12",
   "description": "The canonical case. prod-server-01 is recorded on Python 3.10, later upgraded to 3.12: the old fact is superseded (kept with its validity window, not deleted), and a library that was only verified against 3.10 is flagged for review. billing-service shows two values coexisting in different environments.",
+  "look_for": "On the graph, prod-server-01's 3.10 fact turns grey (superseded): it is kept with its dates, not deleted, and 3.12 is now the current value. The billing-lib v2 fact turns amber (needs review) because it was only verified on 3.10. billing-service keeps two values side by side, one for prod and one for staging. Ask whether billing-lib v2 still works on prod-server-01 and look for the review warning.",
   "steps": [
     {
       "note": "Deploy log records prod-server-01 on Python 3.10",

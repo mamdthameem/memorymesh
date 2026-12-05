@@ -3,6 +3,7 @@
   "order": 3,
   "title": "Low-trust rumor is rejected",
   "description": "The HR system (trust 0.95) says Meera leads the Payments team. A low-trust chat message (trust 0.3) claims it is Ravi. The rumor is rejected with a reason and kept for the record; it never overwrites the trusted fact.",
+  "look_for": "Meera stays the team lead (green). The Ravi claim is drawn dashed and grey (rejected): it is kept for the record, never deleted, and its fact details explain why it lost: the chat source's trust (0.3) is far below the trusted fact's confidence.",
   "steps": [
     {
       "note": "HR system: Meera is Team Lead of Payments",

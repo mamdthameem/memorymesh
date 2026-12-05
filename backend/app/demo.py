@@ -44,6 +44,7 @@ class Scenario(BaseModel):
     order: int
     title: str
     description: str
+    look_for: str = ""  # what a first-time visitor should notice in the UI
     requires: list[str] = Field(default_factory=list)  # scenarios whose data this one uses
     steps: list[DemoStep] = Field(default_factory=list)
     questions: list[DemoQuestion] = Field(default_factory=list)

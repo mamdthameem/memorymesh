@@ -44,6 +44,7 @@ def graph(
                     "label": f"{f.short_id} · {f.predicate}\n{f.object}",
                     "predicate": f.predicate,
                     "object": f.object,
+                    "context": f.context,  # e.g. {"env": "prod"}: shown on the node
                     "status": f.status,
                     "confidence": round(f.confidence, 2),
                     "valid_at": is_valid_at(f, at),

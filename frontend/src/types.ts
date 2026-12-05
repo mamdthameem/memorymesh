@@ -100,6 +100,7 @@ export interface GraphNodeData {
   short_id?: string;
   predicate?: string;
   object?: string;
+  context?: Record<string, string>; // e.g. {"env": "prod"} (missing from older API versions)
   status?: FactStatus;
   confidence?: number;
   valid_at?: boolean;
@@ -181,9 +182,10 @@ export interface ScenarioInfo {
   id: string;
   title: string;
   description: string;
+  look_for?: string; // what a first-time visitor should notice (missing from older API versions)
   requires: string[];
   entities: string[]; // what its facts are about, as the memory names them
-  steps: { note: string; text: string; source: string }[];
+  steps: { note: string; text: string; source: string; source_type?: string; trust?: number }[];
   questions: string[];
 }
 

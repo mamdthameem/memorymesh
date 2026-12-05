@@ -54,6 +54,22 @@ def test_scenario_entities_match_what_loading_stores(client):
         assert stored == expected, scenario_id
 
 
+def test_scenarios_carry_the_guide_text(client):
+    """The UI's demo guide shows, per story, what to look for and each input's source and trust."""
+    for scenario in client.get("/demo/scenarios").json():
+        assert scenario["look_for"].strip(), scenario["id"]
+        for step in scenario["steps"]:
+            assert 0 <= step["trust"] <= 1 and step["source_type"]
+    rumor = next(s for s in client.get("/demo/scenarios").json() if s["id"] == "low-trust-rumor")
+    assert [st["trust"] for st in rumor["steps"]] == [0.95, 0.3]
+
+
+def test_graph_fact_nodes_carry_context(loaded):
+    nodes = [n["data"] for n in loaded.get("/graph").json()["nodes"] if n["data"]["kind"] == "fact"]
+    contexts = {n["object"]: n["context"] for n in nodes if n["predicate"] == "runs_python_version"}
+    assert contexts["3.11"] == {"env": "prod"} and contexts["3.12"] == {}
+
+
 def test_facts_filters_and_detail(loaded):
     facts = loaded.get("/facts", params={"entity": "Prod Server 01"}).json()
     assert {f["object"] for f in facts} == {"3.10", "3.12"}

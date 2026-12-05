@@ -3,8 +3,9 @@
 // so the two answers can be read side by side.
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../api";
-import type { QueryResponse } from "../types";
+import type { QueryResponse, ScenarioInfo } from "../types";
 import { FactChip, Icon, Spinner, StatusBadge, Toggle, niceDate, withCitations, withFactLinks } from "../ui";
+import { DemoGuide } from "./DemoGuide";
 
 interface Turn {
   question: string;
@@ -13,14 +14,11 @@ interface Turn {
   error?: string;
 }
 
-export interface SuggestionGroup {
-  title: string; // the demo scenario the questions belong to
-  questions: string[];
-}
-
 interface Props {
   asOf: Date | null; // slider position; used when "use timeline date" is on
-  groups: SuggestionGroup[];
+  scenarios: ScenarioInfo[]; // the demo stories, for the guide
+  focusedStory: string | null; // the story open in the guide (highlighted on the graph)
+  onFocusStory: (id: string | null) => void;
   memoryLabel?: string; // e.g. "3. Low-trust rumor is rejected · 2 facts"
   onSelectFact: (id: string) => void;
 }
@@ -39,7 +37,7 @@ const WARNING_TITLE: Record<string, string> = {
   no_longer_current: "No longer current",
 };
 
-export function ChatPanel({ asOf, groups, memoryLabel, onSelectFact }: Props) {
+export function ChatPanel({ asOf, scenarios, focusedStory, onFocusStory, memoryLabel, onSelectFact }: Props) {
   const [question, setQuestion] = useState("");
   const [compare, setCompare] = useState(true);
   const [useSlider, setUseSlider] = useState(false);
@@ -87,22 +85,14 @@ export function ChatPanel({ asOf, groups, memoryLabel, onSelectFact }: Props) {
     <div className="flex h-full flex-col">
       <div ref={scrollRef} className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
         {turns.length === 0 && (
-          <div>
-            <h2 className="text-base font-semibold tracking-tight text-fg">Ask the memory</h2>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-fg-muted">
-              Answers use only the stored facts and cite each one, so you can open it and see where it came from.
-              Time words work: <span className="text-fg">"in March"</span>, <span className="text-fg">"on 2026-06-20"</span>,{" "}
-              <span className="text-fg">"now"</span>.
-            </p>
-            {groups.length > 0 && <SuggestionList groups={groups} onAsk={ask} />}
-          </div>
+          <DemoGuide scenarios={scenarios} focused={focusedStory} onFocus={onFocusStory} onAsk={ask} />
         )}
         {turns.map((turn, i) => (
           <TurnView key={i} turn={turn} onSelectFact={onSelectFact} />
         ))}
-        {turns.length > 0 && showSuggestions && groups.length > 0 && (
-          <div ref={suggestionsRef} className="scroll-mt-2 border-t border-line pt-1">
-            <SuggestionList groups={groups} onAsk={ask} />
+        {turns.length > 0 && showSuggestions && scenarios.length > 0 && (
+          <div ref={suggestionsRef} className="scroll-mt-2 border-t border-line pt-4">
+            <DemoGuide scenarios={scenarios} focused={focusedStory} onFocus={onFocusStory} onAsk={ask} compact />
           </div>
         )}
       </div>
@@ -150,7 +140,7 @@ export function ChatPanel({ asOf, groups, memoryLabel, onSelectFact }: Props) {
           </Toggle>
           {turns.length > 0 && (
             <div className="ml-auto flex items-center gap-1">
-              {groups.length > 0 && (
+              {scenarios.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setShowSuggestions((s) => !s)}
@@ -158,7 +148,7 @@ export function ChatPanel({ asOf, groups, memoryLabel, onSelectFact }: Props) {
                     showSuggestions ? "text-accent-text" : "text-fg-subtle"
                   }`}
                 >
-                  Suggestions
+                  Demo guide
                 </button>
               )}
               <button
@@ -173,36 +163,6 @@ export function ChatPanel({ asOf, groups, memoryLabel, onSelectFact }: Props) {
           )}
         </div>
       </form>
-    </div>
-  );
-}
-
-/** Example questions, one short list per demo scenario. */
-function SuggestionList({ groups, onAsk }: { groups: SuggestionGroup[]; onAsk: (q: string) => void }) {
-  return (
-    <div className="mt-5 space-y-4">
-      {groups.map((g) => (
-        <div key={g.title}>
-          <div className="mb-1.5 text-[11px] font-medium text-fg-subtle">{g.title}</div>
-          <ul className="overflow-hidden rounded-xl border border-line bg-ink-850/60">
-            {g.questions.map((q) => (
-              <li key={q} className="border-t border-line first:border-t-0">
-                <button
-                  type="button"
-                  onClick={() => onAsk(q)}
-                  className="group flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-[13px] text-fg-muted transition hover:bg-ink-800 hover:text-fg"
-                >
-                  <span className="flex-1">{q}</span>
-                  <Icon
-                    name="chevron"
-                    className="h-3.5 w-3.5 shrink-0 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-accent-text"
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
     </div>
   );
 }

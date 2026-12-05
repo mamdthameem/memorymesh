@@ -3,6 +3,7 @@
   "order": 4,
   "title": "Unresolvable conflict → Conflict Inbox",
   "description": "Two equally trusted documents give different regions for analytics-db, and neither has a date. No rule can pick a winner, so both facts are kept with lowered confidence and the pair goes to the Conflict Inbox for a human to resolve.",
+  "look_for": "Both regions are drawn in red (conflicted), joined by a conflicts line, and both lose confidence. Asking where analytics-db is returns a 'Disputed' warning instead of a confident answer. Open the Conflict Inbox to settle it: keep one region (the other becomes rejected) or mark both as true.",
   "steps": [
     {
       "note": "Architecture doc: analytics-db is in eu-west-1",

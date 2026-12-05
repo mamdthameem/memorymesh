@@ -1,7 +1,8 @@
 // The memory graph (Cytoscape.js). Entities are dark boxes with an indigo outline; facts are
 // tinted by status. Moving the timeline slider does not refetch anything: every fact node carries
 // its validity window, so we just fade the facts that were not true at the chosen moment.
-import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
+// Opening a story in the demo guide highlights that story's entities and facts and zooms to them.
+import cytoscape, { type CollectionReturnValue, type Core, type ElementDefinition } from "cytoscape";
 import { useEffect, useRef } from "react";
 import type { GraphNodeData, GraphResponse } from "../types";
 import { STATUS_COLORS } from "../ui";
@@ -9,6 +10,7 @@ import { STATUS_COLORS } from "../ui";
 interface Props {
   graph: GraphResponse | null;
   asOf: Date | null; // null = now
+  focus: Set<string> | null; // entity names of the story open in the demo guide
   selectedFactId: string | null;
   onSelectFact: (id: string) => void;
 }
@@ -142,10 +144,24 @@ const STYLE: cytoscape.StylesheetJson = [
     },
   },
   { selector: "edge.faded", style: { opacity: 0.15 } },
+  // Story focus: everything outside the open story steps back (wins over the timeline fading)
+  { selector: "node.dim", style: { opacity: 0.08 } },
+  { selector: "edge.dim", style: { opacity: 0.05 } },
 ];
 
+// "F4 · runs Python version" / "3.11 (prod)": the property in words, the context in brackets
+function factLabel(d: GraphNodeData): string {
+  const words = (d.predicate ?? "")
+    .replaceAll("_", " ")
+    .replace(/\bpython\b/i, "Python")
+    .replace(/\bos\b/i, "OS");
+  const context = d.context && Object.keys(d.context).length ? ` (${Object.values(d.context).join(", ")})` : "";
+  return `${d.short_id} · ${words}\n${d.object}${context}`;
+}
+
 function toElements(graph: GraphResponse): ElementDefinition[] {
-  const nodes = graph.nodes.map(({ data }) => {
+  const nodes = graph.nodes.map(({ data: raw }) => {
+    const data = raw.kind === "fact" && raw.predicate ? { ...raw, label: factLabel(raw) } : raw;
     const lines = data.label.split("\n");
     const longest = Math.max(...lines.map((l) => l.length));
     const charWidth = data.kind === "entity" ? 7.4 : 6.2;
@@ -264,30 +280,34 @@ function pack(clusters: Cluster[], maxWidth: number): { pos: Map<string, Point>;
   return { pos, width: Math.max(right, 1), height: Math.max(y0 + rowHeight, 1) };
 }
 
-// Fit the drawing into the panel, below the title overlay in the top-left corner, and never
-// zoom a small memory up to giant boxes
+// Fit the drawing (or one story of it) into the panel, below the title overlay in the top-left
+// corner, and never zoom a small memory up to giant boxes
 const TITLE_SPACE = 88;
 const FIT_PAD = 40;
 
-function fitBelowTitle(cy: Core) {
-  if (cy.elements().empty()) return;
-  const bb = cy.elements().boundingBox();
+function fitBelowTitle(cy: Core, eles: CollectionReturnValue = cy.elements(), animate = false) {
+  if (eles.empty()) return;
+  const bb = eles.boundingBox();
   const w = cy.width();
   const h = cy.height();
+  const maxZoom = eles.same(cy.elements()) ? 1.35 : 1.6;
   const zoom = Math.max(
     cy.minZoom(),
-    Math.min(1.35, (w - 2 * FIT_PAD) / bb.w, (h - TITLE_SPACE - FIT_PAD) / bb.h),
+    Math.min(maxZoom, (w - 2 * FIT_PAD) / bb.w, (h - TITLE_SPACE - FIT_PAD) / bb.h),
   );
-  cy.zoom(zoom);
-  cy.pan({
+  const pan = {
     x: (w - bb.w * zoom) / 2 - bb.x1 * zoom,
     y: TITLE_SPACE + (h - TITLE_SPACE - FIT_PAD - bb.h * zoom) / 2 - bb.y1 * zoom,
-  });
+  };
+  cy.stop(true); // drop an unfinished zoom animation
+  if (animate) cy.animate({ zoom, pan, duration: 350, easing: "ease-in-out-cubic" });
+  else cy.viewport({ zoom, pan });
 }
 
-export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) {
+export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
+  const focusedRef = useRef<CollectionReturnValue | null>(null); // the open story's elements
   const onSelectRef = useRef(onSelectFact);
   onSelectRef.current = onSelectFact;
 
@@ -314,7 +334,7 @@ export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) 
     // Keep the canvas in sync with the panel size (window resize, devtools...) and refit
     const observer = new ResizeObserver(() => {
       cy.resize();
-      fitBelowTitle(cy);
+      fitBelowTitle(cy, focusedRef.current ?? cy.elements());
     });
     if (containerRef.current) observer.observe(containerRef.current);
     return () => {
@@ -356,6 +376,31 @@ export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) 
       });
     });
   }, [graph, asOf]);
+
+  // Story focus: keep the story's entities, their facts and the values they point to; dim the
+  // rest and zoom to the story. Closing the story shows the whole memory again.
+  useEffect(() => {
+    const cy = cyRef.current;
+    if (!cy) return;
+    const hadFocus = focusedRef.current !== null;
+    cy.batch(() => cy.elements().removeClass("dim"));
+    focusedRef.current = null;
+    if (focus && focus.size > 0) {
+      const subjects = cy.nodes('[kind = "entity"]').filter((n) => focus.has(n.data("label")));
+      const subjectIds = new Set(subjects.map((n) => n.id()));
+      const facts = cy.nodes('[kind = "fact"]').filter((n) => subjectIds.has(n.data("subject_id")));
+      const values = facts.outgoers('edge[type = "HAS_OBJECT"]').targets();
+      const nodes = subjects.union(facts).union(values);
+      if (!nodes.empty()) {
+        const kept = nodes.union(nodes.edgesWith(nodes));
+        cy.batch(() => cy.elements().not(kept).addClass("dim"));
+        focusedRef.current = kept;
+        fitBelowTitle(cy, kept, true);
+        return;
+      }
+    }
+    if (hadFocus) fitBelowTitle(cy, cy.elements(), true);
+  }, [focus, graph]);
 
   // Highlight the fact open in the drawer
   useEffect(() => {

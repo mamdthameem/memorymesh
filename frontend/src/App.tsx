@@ -3,7 +3,7 @@
 // Decision log · a fact drawer that slides over the side panel.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, API_URL, ApiError } from "./api";
-import { ChatPanel, type SuggestionGroup } from "./components/ChatPanel";
+import { ChatPanel } from "./components/ChatPanel";
 import { ConflictsPanel } from "./components/ConflictsPanel";
 import { FactDrawer } from "./components/FactDrawer";
 import { GraphView } from "./components/GraphView";
@@ -27,6 +27,7 @@ export default function App() {
   const [asOf, setAsOf] = useState<Date | null>(null);
   const [tab, setTab] = useState<Tab>("chat");
   const [selectedFact, setSelectedFact] = useState<string | null>(null);
+  const [focusedStory, setFocusedStory] = useState<string | null>(null); // story open in the guide
 
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -82,17 +83,17 @@ export default function App() {
     return node?.data.id ?? null;
   }, [selectedFact, graph]);
 
-  // Example questions, grouped under the scenario they belong to (each question once)
-  const suggestionGroups = useMemo<SuggestionGroup[]>(() => {
-    const seen = new Set<string>();
-    const groups: SuggestionGroup[] = [];
-    scenarios.forEach((s, i) => {
-      const questions = s.questions.filter((q) => !seen.has(q));
-      questions.forEach((q) => seen.add(q));
-      if (questions.length) groups.push({ title: `${i + 1}. ${s.title}`, questions });
-    });
-    return groups;
-  }, [scenarios]);
+  // The story open in the demo guide, and the entities the graph should highlight for it
+  // (a story without data of its own, like time travel, highlights the story it builds on)
+  const story = useMemo(() => {
+    const index = scenarios.findIndex((s) => s.id === focusedStory);
+    if (index < 0) return null;
+    const s = scenarios[index];
+    const names = new Set(s.entities ?? []);
+    for (const r of s.requires) for (const e of scenarios.find((x) => x.id === r)?.entities ?? []) names.add(e);
+    const inGraph = (graph?.nodes ?? []).some((n) => n.data.kind === "entity" && names.has(n.data.label));
+    return { number: index + 1, title: s.title, entities: names, inGraph };
+  }, [focusedStory, scenarios, graph]);
 
   const memory = useMemo(() => summarizeMemory(graph, scenarios), [graph, scenarios]);
 
@@ -105,7 +106,15 @@ export default function App() {
 
   return (
     <div className="flex h-screen flex-col bg-ink-950 text-fg">
-      <Header scenarios={scenarios} memory={memory} onChanged={refresh} onLoaded={() => setAsOf(null)} />
+      <Header
+        scenarios={scenarios}
+        memory={memory}
+        onChanged={refresh}
+        onLoaded={() => {
+          setAsOf(null);
+          setFocusedStory(null);
+        }}
+      />
       {waking ? (
         <div className="flex items-center justify-center gap-2 border-b border-amber-400/15 bg-amber-500/10 px-4 py-1.5 text-center text-xs text-amber-200">
           <Spinner />
@@ -122,20 +131,50 @@ export default function App() {
       <main className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
         <section className="flex min-h-0 flex-col">
           <div className="relative min-h-0 flex-1 overflow-hidden bg-[radial-gradient(ellipse_65%_55%_at_50%_45%,rgb(107_108_240/0.10),transparent_70%)]">
-            <div className="pointer-events-none absolute left-6 top-5 z-10 max-w-md">
+            <div className="pointer-events-none absolute left-6 top-5 z-10 max-w-lg">
               <h1 className="text-[15px] font-semibold tracking-tight text-fg">Memory graph</h1>
               <p className="mt-0.5 text-xs leading-relaxed text-fg-subtle">
-                Each entity with its facts: one row per property, versions in time order from left to right. Click
-                a fact to see its history and sources.
+                Outlined boxes are things; coloured boxes are facts about them (F1, F2…). Versions of a property run
+                left to right in time. Click a fact for its history and sources.
               </p>
             </div>
-            {asOf && (
-              <div className="absolute right-6 top-5 z-10 flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent-text ring-1 ring-accent/30">
-                <Icon name="clock" className="h-3.5 w-3.5" />
-                Showing what was true on {niceDate(asOf)}
-              </div>
-            )}
-            <GraphView graph={graph} asOf={asOf} selectedFactId={selectedGraphId} onSelectFact={setSelectedFact} />
+            <div className="absolute right-6 top-5 z-10 flex flex-col items-end gap-2">
+              {story && (
+                <div
+                  className={`flex items-center gap-2 rounded-full py-1 pl-3 pr-1 text-xs font-medium ring-1 ${
+                    story.inGraph
+                      ? "bg-ink-850 text-fg ring-line-strong"
+                      : "bg-amber-500/10 text-amber-200 ring-amber-400/25"
+                  }`}
+                >
+                  {story.inGraph
+                    ? `Story ${story.number}: ${story.title}`
+                    : `Story ${story.number} is not in memory: press Load demo`}
+                  <button
+                    type="button"
+                    onClick={() => setFocusedStory(null)}
+                    className="flex items-center gap-1 rounded-full px-2 py-0.5 text-fg-subtle transition hover:bg-ink-800 hover:text-fg"
+                    title="Show the whole memory again"
+                  >
+                    Show all
+                    <Icon name="close" className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+              {asOf && (
+                <div className="flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent-text ring-1 ring-accent/30">
+                  <Icon name="clock" className="h-3.5 w-3.5" />
+                  Showing what was true on {niceDate(asOf)}
+                </div>
+              )}
+            </div>
+            <GraphView
+              graph={graph}
+              asOf={asOf}
+              focus={story?.inGraph ? story.entities : null}
+              selectedFactId={selectedGraphId}
+              onSelectFact={setSelectedFact}
+            />
             {graph && graph.edges.length > 0 && (
               <div className="absolute bottom-3 right-4 z-10 hidden md:block">
                 <EdgeLegend />
@@ -174,7 +213,9 @@ export default function App() {
             <div className={tab === "chat" ? "h-full" : "hidden"}>
               <ChatPanel
                 asOf={asOf}
-                groups={suggestionGroups}
+                scenarios={scenarios}
+                focusedStory={focusedStory}
+                onFocusStory={setFocusedStory}
                 memoryLabel={memory?.label}
                 onSelectFact={setSelectedFact}
               />

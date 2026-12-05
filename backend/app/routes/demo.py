@@ -20,6 +20,7 @@ def scenarios() -> list[dict[str, Any]]:
             "id": s.id,
             "title": s.title,
             "description": s.description,
+            "look_for": s.look_for,
             "requires": s.requires,
             # The entities this scenario's facts are about, named as the memory stores them.
             # The UI compares them with the graph to show which scenarios are loaded right now.
@@ -27,7 +28,14 @@ def scenarios() -> list[dict[str, Any]]:
                 {normalize_entity_name(f.subject) for st in s.steps for f in st.facts}
             ),
             "steps": [
-                {"note": st.note, "text": st.text, "source": st.source.name} for st in s.steps
+                {
+                    "note": st.note,
+                    "text": st.text,
+                    "source": st.source.name,
+                    "source_type": st.source.type,
+                    "trust": st.source.trust,
+                }
+                for st in s.steps
             ],
             "questions": [q.question for q in s.questions],
         }
