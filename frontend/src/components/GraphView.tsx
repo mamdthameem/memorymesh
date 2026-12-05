@@ -3,7 +3,7 @@
 // its validity window, so we just fade the facts that were not true at the chosen moment.
 // Opening a story in the demo guide highlights that story's entities and facts and zooms to them.
 import cytoscape, { type CollectionReturnValue, type Core, type ElementDefinition } from "cytoscape";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GraphNodeData, GraphResponse } from "../types";
 import { STATUS_COLORS } from "../ui";
 
@@ -29,6 +29,33 @@ export function isValidAt(
 }
 
 const FONT = "Inter, ui-sans-serif, system-ui, sans-serif";
+
+// Cytoscape measures a label once, when its element is added. If the graph arrives before the
+// Inter web font has loaded, the labels are measured with the fallback font and the wider Inter
+// text is clipped at both ends. So the graph is drawn only once Inter is in (or after 2 s, if the
+// font cannot be fetched), and drawn again if the font arrives after that.
+function useFontEpoch(): number {
+  const [epoch, setEpoch] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const bump = () => {
+      if (alive) setEpoch((e) => e + 1);
+    };
+    const timer = setTimeout(bump, 2000);
+    Promise.all(["600 12px Inter", "500 10px Inter", "8px Inter"].map((f) => document.fonts.load(f))).then(
+      () => {
+        clearTimeout(timer);
+        bump();
+      },
+      () => {}, // no Inter: the 2 s timer draws with the fallback font
+    );
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, []);
+  return epoch;
+}
 
 const STYLE: cytoscape.StylesheetJson = [
   {
@@ -308,6 +335,7 @@ export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: 
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
   const focusedRef = useRef<CollectionReturnValue | null>(null); // the open story's elements
+  const fontEpoch = useFontEpoch(); // 0 until the label font is ready
   const onSelectRef = useRef(onSelectFact);
   onSelectRef.current = onSelectFact;
 
@@ -346,7 +374,7 @@ export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: 
   // New data: swap the elements and place them with the cluster layout below
   useEffect(() => {
     const cy = cyRef.current;
-    if (!cy || !graph) return;
+    if (!cy || !graph || fontEpoch === 0) return;
     const elements = toElements(graph);
     const positions = clusterLayout(graph, Math.max(cy.width(), 300), Math.max(cy.height(), 200));
     cy.batch(() => {
@@ -358,7 +386,7 @@ export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: 
       );
     });
     fitBelowTitle(cy);
-  }, [graph]);
+  }, [graph, fontEpoch]);
 
   // Timeline: fade facts (and their edges) that were not valid at the chosen moment
   useEffect(() => {
@@ -375,7 +403,7 @@ export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: 
         e.toggleClass("faded", e.source().hasClass("faded") || e.target().hasClass("faded"));
       });
     });
-  }, [graph, asOf]);
+  }, [graph, asOf, fontEpoch]);
 
   // Story focus: keep the story's entities, their facts and the values they point to; dim the
   // rest and zoom to the story. Closing the story shows the whole memory again.
@@ -400,7 +428,7 @@ export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: 
       }
     }
     if (hadFocus) fitBelowTitle(cy, cy.elements(), true);
-  }, [focus, graph]);
+  }, [focus, graph, fontEpoch]);
 
   // Highlight the fact open in the drawer
   useEffect(() => {
@@ -408,7 +436,7 @@ export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: 
     if (!cy) return;
     cy.nodes().removeClass("picked");
     if (selectedFactId) cy.getElementById(selectedFactId).addClass("picked");
-  }, [selectedFactId, graph]);
+  }, [selectedFactId, graph, fontEpoch]);
 
   const empty = graph !== null && graph.nodes.length === 0;
   return (
