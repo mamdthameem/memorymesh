@@ -42,6 +42,7 @@ commit that starts using it, with its license and purpose.
 | Tailwind CSS + @tailwindcss/vite | 4.3 | MIT | UI styling (dev only; compiled to plain CSS) | Dec 4, 2026 |
 | @types/react, @types/react-dom | 19.3 | MIT | Type definitions (dev only) | Dec 4, 2026 |
 | Other frontend build dependencies | — | MIT (most); MPL-2.0: lightningcss; Apache-2.0: detect-libc; BlueOak-1.0.0: graceful-fs; ISC: picocolors; BSD-3-Clause: source-map-js | Installed by Vite / Tailwind for the build only; not shipped in the app bundle except as compiled output | Dec 4, 2026 |
+| Inter (typeface, by Rasmus Andersson) | 4.x (as served) | SIL Open Font License 1.1 | UI font, loaded from Google Fonts in `frontend/index.html`; the system sans-serif font is used if it does not load | Dec 5, 2026 |
 
 ## AI models and APIs in use
 
@@ -59,6 +60,7 @@ commit that starts using it, with its license and purpose.
 | Groq Cloud (free tier) | LLM inference API | Dec 2, 2026 |
 | Render (free web service, Singapore) | Hosts the FastAPI backend (`render.yaml`) | Dec 5, 2026 |
 | Vercel (Hobby) | Hosts the React UI (static build of `frontend/`) | Dec 5, 2026 |
+| Google Fonts | Serves the Inter font file to the browser (no account, no API key) | Dec 5, 2026 |
 | GitHub Actions | Scheduled keep-alive (`.github/workflows/keep-alive.yml`): calls the live API every 10 minutes from Dec 5 to Dec 14 so the free tiers don't sleep, and checks that the demo memory is complete. Uses only `curl` and Python on GitHub's runner, no third-party actions | Dec 5, 2026 |
 
 ## Datasets

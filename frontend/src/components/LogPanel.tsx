@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { LogEntry } from "../types";
-import { ActionBadge, FactChip, withFactLinks } from "../ui";
+import { ActionBadge, DECIDER, FactChip, niceDate, withFactLinks } from "../ui";
 
 interface Props {
   version: number;
@@ -10,9 +10,9 @@ interface Props {
 }
 
 const DECIDER_STYLE: Record<string, string> = {
-  rule: "text-slate-500",
-  llm: "text-fuchsia-700",
-  user: "text-emerald-700",
+  rule: "text-fg-subtle",
+  llm: "text-fuchsia-300",
+  user: "text-emerald-300",
 };
 
 export function LogPanel({ version, onSelectFact }: Props) {
@@ -28,38 +28,46 @@ export function LogPanel({ version, onSelectFact }: Props) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap gap-1 border-b border-slate-200 bg-white px-4 py-2">
-        {actions.map((a) => (
-          <button
-            key={a}
-            type="button"
-            onClick={() => setFilter(a)}
-            className={`rounded px-2 py-0.5 font-mono text-[11px] ${filter === a ? "bg-slate-800 text-white" : "text-slate-600 hover:bg-slate-100"}`}
-          >
-            {a}
-          </button>
-        ))}
+      <div className="border-b border-line px-5 pb-3 pt-5">
+        <h2 className="text-base font-semibold tracking-tight text-fg">Decision log</h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-fg-muted">
+          Every decision the engine or a user made, newest first, with its reason.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1">
+          {actions.map((a) => (
+            <button
+              key={a}
+              type="button"
+              onClick={() => setFilter(a)}
+              className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
+                filter === a ? "bg-accent-soft text-accent-text ring-1 ring-accent/30" : "text-fg-subtle hover:bg-ink-800 hover:text-fg"
+              }`}
+            >
+              {a === "ALL" ? "All" : a}
+            </button>
+          ))}
+        </div>
       </div>
-      <ol className="flex-1 space-y-2 overflow-y-auto p-4">
-        {entries?.length === 0 && <li className="text-sm text-slate-500">No decisions yet.</li>}
+      <ol className="flex-1 divide-y divide-line overflow-y-auto">
+        {entries?.length === 0 && <li className="px-5 py-4 text-sm text-fg-subtle">No decisions yet.</li>}
         {shown.map((e) => (
-          <li key={e.id} className="rounded-lg bg-white p-2.5 text-xs shadow-sm ring-1 ring-slate-200">
-            <div className="mb-1 flex items-center gap-2">
+          <li key={e.id} className="space-y-1.5 px-5 py-3.5 text-xs">
+            <div className="flex items-center gap-1.5">
               <ActionBadge action={e.action} />
               {e.new_fact_short_id && <FactChip id={e.new_fact_short_id} onClick={onSelectFact} />}
               {e.candidate_fact_short_id && (
                 <>
-                  <span className="text-slate-400">vs</span>
+                  <span className="text-fg-subtle">vs</span>
                   <FactChip id={e.candidate_fact_short_id} onClick={onSelectFact} />
                 </>
               )}
-              <span className="ml-auto text-[10px] text-slate-400">
-                <span className={`font-semibold uppercase ${DECIDER_STYLE[e.decided_by]}`}>{e.decided_by}</span>
-                {e.source_name ? ` · ${e.source_name}` : ""} · {e.timestamp.slice(0, 16).replace("T", " ")}
+              <span className="ml-auto truncate text-[11px] text-fg-subtle">
+                <span className={`font-medium ${DECIDER_STYLE[e.decided_by]}`}>{DECIDER[e.decided_by] ?? e.decided_by}</span>
+                {e.source_name ? ` · ${e.source_name}` : ""} · {niceDate(e.timestamp)}
               </span>
             </div>
-            <div className="text-slate-500">{e.new_fact_summary}</div>
-            <div className="text-slate-700">{withFactLinks(e.reason, onSelectFact)}</div>
+            <div className="text-fg-muted">{e.new_fact_summary}</div>
+            <div className="leading-relaxed text-fg">{withFactLinks(e.reason, onSelectFact)}</div>
           </li>
         ))}
       </ol>

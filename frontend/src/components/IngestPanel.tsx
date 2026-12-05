@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { api, ApiError } from "../api";
 import type { IngestResponse, SourceType } from "../types";
-import { ActionBadge, Spinner, StatusBadge, withFactLinks } from "../ui";
+import { ActionBadge, DECIDER, FactChip, FIELD, Icon, Spinner, StatusBadge, withFactLinks } from "../ui";
 
 interface Props {
   onChanged: () => void;
@@ -69,9 +69,18 @@ export function IngestPanel({ onChanged, onSelectFact }: Props) {
   }
 
   return (
-    <div className="h-full space-y-4 overflow-y-auto p-4">
-      <div className="space-y-2">
-        <div className="flex flex-wrap gap-1.5">
+    <div className="h-full space-y-5 overflow-y-auto px-5 py-5">
+      <div>
+        <h2 className="text-base font-semibold tracking-tight text-fg">Add information</h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-fg-muted">
+          Paste a message, log line or document snippet. Facts are extracted, compared with what the memory already
+          holds, and each one gets a decision with its reason.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[11px] text-fg-subtle">Try</span>
           {EXAMPLES.map((ex) => (
             <button
               key={ex.label}
@@ -83,7 +92,7 @@ export function IngestPanel({ onChanged, onSelectFact }: Props) {
                 setTrust(ex.trust);
                 setDate(ex.date);
               }}
-              className="rounded-full bg-white px-2.5 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50"
+              className="rounded-full px-2.5 py-1 text-[11px] text-fg-muted ring-1 ring-line-strong transition hover:bg-ink-800 hover:text-fg"
             >
               {ex.label}
             </button>
@@ -93,33 +102,25 @@ export function IngestPanel({ onChanged, onSelectFact }: Props) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={4}
-          placeholder="Paste a message, log line or document snippet…"
-          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          placeholder="e.g. Ops chat: prod-server-01 now runs Python 3.12."
+          className={`${FIELD} resize-none py-2.5 leading-relaxed`}
         />
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <label className="space-y-1">
-            <span className="text-slate-500">Source type</span>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as SourceType)}
-              className="w-full rounded-md border border-slate-300 px-2 py-1.5"
-            >
+        <div className="grid grid-cols-2 gap-3 text-xs">
+          <label className="space-y-1.5">
+            <span className="text-fg-subtle">Source type</span>
+            <select value={type} onChange={(e) => setType(e.target.value as SourceType)} className={FIELD}>
               {["chat", "document", "system_log", "api", "user"].map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </select>
           </label>
-          <label className="space-y-1">
-            <span className="text-slate-500">Source name</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-2 py-1.5"
-            />
+          <label className="space-y-1.5">
+            <span className="text-fg-subtle">Source name</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} className={FIELD} />
           </label>
-          <label className="space-y-1">
-            <span className="text-slate-500">
-              Trust <span className="font-mono">{trust.toFixed(2)}</span>
+          <label className="space-y-1.5">
+            <span className="flex justify-between text-fg-subtle">
+              Trust <span className="font-mono text-fg-muted">{trust.toFixed(2)}</span>
             </span>
             <input
               type="range"
@@ -128,77 +129,64 @@ export function IngestPanel({ onChanged, onSelectFact }: Props) {
               step={0.05}
               value={trust}
               onChange={(e) => setTrust(Number(e.target.value))}
-              className="w-full accent-indigo-600"
+              className="w-full"
             />
           </label>
-          <label className="space-y-1">
-            <span className="text-slate-500">Observed on (optional)</span>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-2 py-1"
-            />
+          <label className="space-y-1.5">
+            <span className="text-fg-subtle">Observed on (optional)</span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={FIELD} />
           </label>
         </div>
         <button
           type="button"
           onClick={submit}
           disabled={busy || !text.trim()}
-          className="w-full rounded-md bg-indigo-600 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-accent text-sm font-medium text-white transition hover:bg-accent-hover disabled:opacity-50"
         >
           {busy ? (
             <>
-              <Spinner /> extracting and resolving…
+              <Spinner /> Extracting and resolving…
             </>
           ) : (
-            "Extract & ingest"
+            "Extract and add to memory"
           )}
         </button>
       </div>
 
-      {error && <div className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</div>}
+      {error && <div className="rounded-xl bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200 ring-1 ring-rose-400/20">{error}</div>}
 
       {result && (
-        <div className="space-y-3">
-          <div className="text-xs text-slate-500">
-            Stored as source <span className="font-mono">{result.source.short_id}</span> ·{" "}
+        <div className="space-y-3 border-t border-line pt-5">
+          <div className="text-xs text-fg-subtle">
+            Stored as source <span className="font-mono text-fg-muted">{result.source.short_id}</span> ·{" "}
             {result.results.length} fact{result.results.length === 1 ? "" : "s"} extracted
           </div>
-          {result.results.length === 0 && (
-            <div className="text-sm text-slate-500">No facts found in this text.</div>
-          )}
+          {result.results.length === 0 && <div className="text-sm text-fg-muted">No facts found in this text.</div>}
           {result.results.map((r, i) => (
-            <div key={i} className="space-y-1.5 rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200">
+            <div key={i} className="space-y-2 rounded-xl border border-line bg-ink-850 p-3.5">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onSelectFact(r.fact.short_id)}
-                  className="font-mono text-xs font-semibold text-indigo-700 hover:underline"
-                >
-                  {r.fact.short_id}
-                </button>
-                <span className="flex-1 text-sm text-slate-800">{r.fact.label}</span>
+                <FactChip id={r.fact.short_id} onClick={onSelectFact} />
+                <span className="flex-1 text-sm text-fg">{r.fact.label}</span>
                 <StatusBadge status={r.fact.status} />
               </div>
               {r.log.map((entry) => (
-                <div key={entry.id} className="flex gap-2 text-xs text-slate-600">
+                <div key={entry.id} className="flex items-start gap-2 text-xs leading-relaxed text-fg-muted">
                   <ActionBadge action={entry.action} />
                   <span className="flex-1">{withFactLinks(entry.reason, onSelectFact)}</span>
-                  <span className="text-[10px] uppercase text-slate-400">{entry.decided_by}</span>
+                  <span className="shrink-0 text-[11px] text-fg-subtle">{DECIDER[entry.decided_by] ?? entry.decided_by}</span>
                 </div>
               ))}
             </div>
           ))}
           {result.flagged.length > 0 && (
-            <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
-              <div className="mb-1 font-semibold">Dependency propagation: now needs review</div>
+            <div className="rounded-xl bg-amber-500/10 p-3.5 text-xs text-amber-100 ring-1 ring-amber-400/20">
+              <div className="mb-1.5 flex items-center gap-2 font-semibold">
+                <Icon name="alert" className="h-3.5 w-3.5" />
+                Dependency propagation: these facts now need review
+              </div>
               {result.flagged.map((f) => (
-                <div key={f.id}>
-                  <button type="button" className="font-mono underline" onClick={() => onSelectFact(f.short_id)}>
-                    {f.short_id}
-                  </button>{" "}
-                  {f.label}
+                <div key={f.id} className="mt-1">
+                  <FactChip id={f.short_id} onClick={onSelectFact} /> {f.label}
                 </div>
               ))}
             </div>

@@ -2,6 +2,7 @@
 // The ticks mark the moments something changed (a fact started or ended).
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GraphResponse } from "../types";
+import { Icon, niceDate } from "../ui";
 
 const DAY = 86_400_000;
 
@@ -52,34 +53,31 @@ export function TimelineSlider({ graph, asOf, onChange }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, min, max]);
 
-  const label = asOf
-    ? asOf.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
-    : "now";
-
   return (
-    <div className="flex items-center gap-3 border-t border-slate-200 bg-white px-4 py-2.5">
+    <div className="flex items-center gap-4 px-5 py-3">
       <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
-        className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600 text-xs text-white hover:bg-indigo-700"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-white shadow-[0_0_0_4px_rgb(107_108_240/0.15)] transition hover:bg-accent-hover"
         title={playing ? "Pause" : "Play the memory's history"}
+        aria-label={playing ? "Pause" : "Play the memory's history"}
       >
-        {playing ? "❚❚" : "▶"}
+        <Icon name={playing ? "pause" : "play"} className="h-3.5 w-3.5" />
       </button>
-      <div className="w-28 shrink-0">
-        <div className="text-[10px] uppercase tracking-wide text-slate-400">memory as of</div>
-        <div className={`text-sm font-semibold ${asOf ? "text-indigo-700" : "text-slate-800"}`}>
-          {label}
+      <div className="w-32 shrink-0">
+        <div className="text-[11px] text-fg-subtle">Memory as of</div>
+        <div className={`text-sm font-semibold ${asOf ? "text-accent-text" : "text-fg"}`}>
+          {asOf ? niceDate(asOf) : "Now"}
         </div>
       </div>
-      <div className="relative flex-1">
-        <div className="pointer-events-none absolute -top-1.5 left-0 right-0 h-2">
+      <div className="relative flex-1 pt-1">
+        <div className="pointer-events-none absolute -top-0.5 left-0 right-0 h-2">
           {ticks.map((t) => (
             <span
               key={t}
-              className="absolute h-2 w-px bg-slate-400"
+              className="absolute h-2 w-px bg-white/25"
               style={{ left: `${pct(t)}%` }}
-              title={new Date(t).toISOString().slice(0, 10)}
+              title={niceDate(new Date(t))}
             />
           ))}
         </div>
@@ -94,12 +92,12 @@ export function TimelineSlider({ graph, asOf, onChange }: Props) {
             const t = Number(e.target.value);
             onChange(t >= max - DAY / 2 ? null : new Date(t));
           }}
-          className="w-full accent-indigo-600"
+          className="w-full"
           aria-label="Memory as of date"
         />
-        <div className="flex justify-between text-[10px] text-slate-400">
-          <span>{new Date(min).toISOString().slice(0, 10)}</span>
-          <span>today</span>
+        <div className="flex justify-between text-[11px] text-fg-subtle">
+          <span>{niceDate(new Date(min))}</span>
+          <span>Today</span>
         </div>
       </div>
       <button
@@ -109,9 +107,9 @@ export function TimelineSlider({ graph, asOf, onChange }: Props) {
           setPlaying(false);
           onChange(null);
         }}
-        className="rounded-md px-2.5 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 disabled:opacity-40"
+        className="h-8 shrink-0 rounded-lg px-3 text-xs font-medium text-fg-muted ring-1 ring-line-strong transition hover:bg-ink-800 hover:text-fg disabled:opacity-40 disabled:hover:bg-transparent"
       >
-        Now
+        Back to now
       </button>
     </div>
   );

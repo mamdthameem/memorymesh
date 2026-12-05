@@ -1,6 +1,6 @@
-// The memory graph (Cytoscape.js). Entities are indigo boxes; facts are colored by status.
-// Moving the timeline slider does not refetch anything: every fact node carries its validity
-// window, so we just fade the facts that were not true at the chosen moment.
+// The memory graph (Cytoscape.js). Entities are dark boxes with an indigo outline; facts are
+// tinted by status. Moving the timeline slider does not refetch anything: every fact node carries
+// its validity window, so we just fade the facts that were not true at the chosen moment.
 import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
 import { useEffect, useRef } from "react";
 import type { GraphNodeData, GraphResponse } from "../types";
@@ -26,6 +26,8 @@ export function isValidAt(
   return (from === null || from <= t) && (to === null || t < to);
 }
 
+const FONT = "Inter, ui-sans-serif, system-ui, sans-serif";
+
 const STYLE: cytoscape.StylesheetJson = [
   {
     selector: "node",
@@ -34,7 +36,7 @@ const STYLE: cytoscape.StylesheetJson = [
       "text-wrap": "wrap",
       "text-valign": "center",
       "text-halign": "center",
-      "font-family": "ui-sans-serif, system-ui, sans-serif",
+      "font-family": FONT,
       shape: "round-rectangle",
       width: "data(w)",
       height: "data(h)",
@@ -43,56 +45,74 @@ const STYLE: cytoscape.StylesheetJson = [
   {
     selector: 'node[kind = "entity"]',
     style: {
-      "background-color": "#eef2ff",
-      "border-color": "#4f46e5",
-      "border-width": 2,
-      color: "#312e81",
+      "background-color": "#15152a",
+      "border-color": "#6b6cf0",
+      "border-width": 1.5,
+      color: "#ececf4",
       "font-size": 12,
-      "font-weight": "bold",
+      "font-weight": 600,
     },
   },
   {
+    // A tinted fill with a solid outline in the status colour reads well on the dark canvas
     selector: 'node[kind = "fact"]',
     style: {
       "background-color": "data(color)",
-      color: "#ffffff",
+      "background-opacity": 0.16,
+      "border-color": "data(color)",
+      "border-width": 1.25,
+      color: "#e4e4ee",
       "font-size": 10,
-      "border-width": 0,
+      "font-weight": 500,
     },
   },
   {
     selector: 'node[status = "rejected"]',
     // kept for the record, never deleted: always visible, dimmed and dashed
-    style: { "border-width": 2, "border-style": "dashed", "border-color": "#18181b", opacity: 0.55 },
+    style: { "border-style": "dashed", opacity: 0.6 },
   },
-  { selector: ".faded", style: { opacity: 0.22 } },
+  { selector: ".faded", style: { opacity: 0.3 } },
   // Time travel: a fact that is superseded today but was current on the chosen date is shown
   // the way it looked then, as active
-  { selector: ".current-then", style: { "background-color": STATUS_COLORS.active } },
+  {
+    selector: ".current-then",
+    style: { "background-color": STATUS_COLORS.active, "border-color": STATUS_COLORS.active },
+  },
+  { selector: 'node[kind = "fact"].hover', style: { "border-width": 2, "background-opacity": 0.26 } },
   {
     selector: "node:selected, .picked",
-    style: { "border-width": 3, "border-color": "#0f172a", "border-style": "solid" },
+    style: {
+      "border-width": 2.5,
+      "border-color": "#ffffff",
+      "border-style": "solid",
+      "underlay-color": "#6b6cf0",
+      "underlay-opacity": 0.35,
+      "underlay-padding": 6,
+    },
   },
   {
     selector: "edge",
     style: {
-      width: 1.5,
+      width: 1.25,
       "curve-style": "bezier",
-      "line-color": "#cbd5e1",
-      "target-arrow-color": "#cbd5e1",
+      "line-color": "#34344d",
+      "target-arrow-color": "#34344d",
+      "arrow-scale": 0.8,
+      "font-family": FONT,
       "font-size": 8,
-      color: "#475569",
-      "text-background-color": "#ffffff",
-      "text-background-opacity": 0.85,
-      "text-background-padding": "1px",
+      color: "#8a8aa3",
+      "text-background-color": "#07070d",
+      "text-background-opacity": 0.9,
+      "text-background-padding": "2px",
+      "text-background-shape": "roundrectangle",
     },
   },
   { selector: 'edge[type = "HAS_OBJECT"]', style: { "line-style": "dotted", "target-arrow-shape": "triangle" } },
   {
     selector: 'edge[type = "SUPERSEDES"]',
     style: {
-      "line-color": "#64748b",
-      "target-arrow-color": "#64748b",
+      "line-color": "#5a5a7a",
+      "target-arrow-color": "#5a5a7a",
       "target-arrow-shape": "triangle",
       label: "supersedes",
     },
@@ -100,27 +120,28 @@ const STYLE: cytoscape.StylesheetJson = [
   {
     selector: 'edge[type = "REFINES"]',
     style: {
-      "line-color": "#0891b2",
-      "target-arrow-color": "#0891b2",
+      "line-color": "#22b8cf",
+      "target-arrow-color": "#22b8cf",
       "target-arrow-shape": "triangle",
       label: "refines",
     },
   },
   {
     selector: 'edge[type = "CONFLICTS_WITH"]',
-    style: { "line-color": "#e11d48", "line-style": "dashed", width: 2, label: "conflicts" },
+    style: { "line-color": "#f43f5e", "line-style": "dashed", width: 1.75, label: "conflicts", color: "#fda4af" },
   },
   {
     selector: 'edge[type = "DEPENDS_ON"]',
     style: {
-      "line-color": "#d97706",
-      "target-arrow-color": "#d97706",
+      "line-color": "#f59e0b",
+      "target-arrow-color": "#f59e0b",
       "target-arrow-shape": "triangle",
       "line-style": "dashed",
       label: "depends on",
+      color: "#fcd34d",
     },
   },
-  { selector: "edge.faded", style: { opacity: 0.1 } },
+  { selector: "edge.faded", style: { opacity: 0.15 } },
 ];
 
 function toElements(graph: GraphResponse): ElementDefinition[] {
@@ -155,8 +176,7 @@ function factOrder(a: GraphNodeData, b: GraphNodeData): number {
   return Number(a.short_id?.slice(1)) - Number(b.short_id?.slice(1));
 }
 
-function clusterLayout(graph: GraphResponse, aspect: number): Map<string, { x: number; y: number }> {
-  const pos = new Map<string, { x: number; y: number }>();
+function clusterLayout(graph: GraphResponse, panelW: number, panelH: number): Map<string, Point> {
   const entities = graph.nodes.filter((n) => n.data.kind === "entity").map((n) => n.data);
   const facts = graph.nodes.filter((n) => n.data.kind === "fact").map((n) => n.data);
   const objectOf = new Map<string, string>(); // fact id -> entity id it points to
@@ -164,7 +184,7 @@ function clusterLayout(graph: GraphResponse, aspect: number): Map<string, { x: n
 
   const subjects = entities.filter((e) => facts.some((f) => f.subject_id === e.id));
   const placedAsObject = new Set<string>();
-  const clusters = subjects.map((entity) => {
+  const clusters: Cluster[] = subjects.map((entity) => {
     const rows = new Map<string, GraphNodeData[]>();
     for (const f of facts.filter((f) => f.subject_id === entity.id)) {
       rows.set(f.predicate!, [...(rows.get(f.predicate!) ?? []), f]);
@@ -192,32 +212,77 @@ function clusterLayout(graph: GraphResponse, aspect: number): Map<string, { x: n
     return { items, width, height: Math.max(y, ROW) };
   });
 
-  // Pack clusters into rows (like words in a paragraph), with a row width chosen so the
-  // whole drawing has roughly the panel's aspect ratio
-  const area = clusters.reduce((sum, c) => sum + (c.width + 50) * (c.height + 40), 0);
-  const maxWidth = Math.max(3 * COL, ...clusters.map((c) => c.width), Math.sqrt(area * aspect));
-  let x0 = 0;
-  let y0 = 0;
-  let rowHeight = 0;
-  for (const c of clusters) {
-    if (x0 > 0 && x0 + c.width > maxWidth) {
-      x0 = 0;
-      y0 += rowHeight + 40;
-      rowHeight = 0;
+  // Pack clusters into rows (like words in a paragraph). Try a range of row widths and keep the
+  // one that lets the drawing be shown largest in the panel, so it fills a wide panel instead of
+  // turning into one tall column.
+  const widest = Math.max(COL, ...clusters.map((c) => c.width));
+  const total = clusters.reduce((sum, c) => sum + c.width + GAP_X, 0);
+  let best = pack(clusters, widest);
+  let bestScale = 0;
+  for (let i = 0; i <= 40; i++) {
+    const candidate = pack(clusters, widest + ((total - widest) * i) / 40);
+    const scale = Math.min((panelW - 2 * FIT_PAD) / candidate.width, (panelH - TITLE_SPACE - FIT_PAD) / candidate.height);
+    if (scale > bestScale + 1e-6) {
+      best = candidate;
+      bestScale = scale;
     }
-    for (const item of c.items) pos.set(item.id, { x: x0 + item.x, y: y0 + item.y });
-    x0 += c.width + 50;
-    rowHeight = Math.max(rowHeight, c.height);
   }
+  const pos = best.pos;
   // Anything left (an entity with no facts at all): a final row
   let lx = 0;
   for (const e of entities) {
     if (!pos.has(e.id)) {
-      pos.set(e.id, { x: lx, y: y0 + rowHeight + 40 });
+      pos.set(e.id, { x: lx, y: best.height + GAP_Y });
       lx += COL;
     }
   }
   return pos;
+}
+
+type Point = { x: number; y: number };
+type Cluster = { items: { id: string; x: number; y: number }[]; width: number; height: number };
+const GAP_X = 50; // between clusters in a row
+const GAP_Y = 40; // between rows of clusters
+
+function pack(clusters: Cluster[], maxWidth: number): { pos: Map<string, Point>; width: number; height: number } {
+  const pos = new Map<string, Point>();
+  let x0 = 0;
+  let y0 = 0;
+  let rowHeight = 0;
+  let right = 0;
+  for (const c of clusters) {
+    if (x0 > 0 && x0 + c.width > maxWidth + 0.5) {
+      x0 = 0;
+      y0 += rowHeight + GAP_Y;
+      rowHeight = 0;
+    }
+    for (const item of c.items) pos.set(item.id, { x: x0 + item.x, y: y0 + item.y });
+    right = Math.max(right, x0 + c.width);
+    x0 += c.width + GAP_X;
+    rowHeight = Math.max(rowHeight, c.height);
+  }
+  return { pos, width: Math.max(right, 1), height: Math.max(y0 + rowHeight, 1) };
+}
+
+// Fit the drawing into the panel, below the title overlay in the top-left corner, and never
+// zoom a small memory up to giant boxes
+const TITLE_SPACE = 88;
+const FIT_PAD = 40;
+
+function fitBelowTitle(cy: Core) {
+  if (cy.elements().empty()) return;
+  const bb = cy.elements().boundingBox();
+  const w = cy.width();
+  const h = cy.height();
+  const zoom = Math.max(
+    cy.minZoom(),
+    Math.min(1.35, (w - 2 * FIT_PAD) / bb.w, (h - TITLE_SPACE - FIT_PAD) / bb.h),
+  );
+  cy.zoom(zoom);
+  cy.pan({
+    x: (w - bb.w * zoom) / 2 - bb.x1 * zoom,
+    y: TITLE_SPACE + (h - TITLE_SPACE - FIT_PAD - bb.h * zoom) / 2 - bb.y1 * zoom,
+  });
 }
 
 export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) {
@@ -235,10 +300,22 @@ export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) 
       maxZoom: 2.5,
     });
     cy.on("tap", 'node[kind = "fact"]', (evt) => onSelectRef.current(evt.target.id()));
+    // Facts are clickable: show a pointer and lift the node under the mouse
+    cy.on("mouseover", 'node[kind = "fact"]', (evt) => {
+      evt.target.addClass("hover");
+      if (containerRef.current) containerRef.current.style.cursor = "pointer";
+    });
+    cy.on("mouseout", 'node[kind = "fact"]', (evt) => {
+      evt.target.removeClass("hover");
+      if (containerRef.current) containerRef.current.style.cursor = "";
+    });
     cyRef.current = cy;
     if (import.meta.env.DEV) (window as unknown as { cy: Core }).cy = cy; // for debugging
-    // Keep the canvas in sync with the panel size (window resize, drawer, devtools...)
-    const observer = new ResizeObserver(() => cy.resize());
+    // Keep the canvas in sync with the panel size (window resize, devtools...) and refit
+    const observer = new ResizeObserver(() => {
+      cy.resize();
+      fitBelowTitle(cy);
+    });
     if (containerRef.current) observer.observe(containerRef.current);
     return () => {
       observer.disconnect();
@@ -251,8 +328,7 @@ export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) 
     const cy = cyRef.current;
     if (!cy || !graph) return;
     const elements = toElements(graph);
-    const aspect = Math.max(cy.width(), 1) / Math.max(cy.height(), 1);
-    const positions = clusterLayout(graph, Math.min(Math.max(aspect, 0.6), 2.5));
+    const positions = clusterLayout(graph, Math.max(cy.width(), 300), Math.max(cy.height(), 200));
     cy.batch(() => {
       cy.elements().remove();
       cy.add(
@@ -261,7 +337,7 @@ export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) 
         ),
       );
     });
-    cy.fit(undefined, 44); // room for the legend
+    fitBelowTitle(cy);
   }, [graph]);
 
   // Timeline: fade facts (and their edges) that were not valid at the chosen moment
@@ -296,40 +372,14 @@ export function GraphView({ graph, asOf, selectedFactId, onSelectFact }: Props) 
       <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
       {empty && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="rounded-lg bg-white/90 px-5 py-4 text-center text-sm text-slate-500 shadow-sm ring-1 ring-slate-200">
-            Memory is empty. Load a demo scenario above, or ingest something.
+          <div className="max-w-xs rounded-2xl border border-line-strong bg-ink-850/90 px-6 py-5 text-center shadow-2xl shadow-black/40">
+            <div className="text-sm font-medium text-fg">The memory is empty</div>
+            <p className="mt-1.5 text-xs leading-relaxed text-fg-subtle">
+              Load the demo scenarios from the top bar, or add your own text in the Ingest tab.
+            </p>
           </div>
         </div>
       )}
-      <Legend />
-    </div>
-  );
-}
-
-function Legend() {
-  const items: [string, string][] = [
-    ["active", STATUS_COLORS.active],
-    ["superseded", STATUS_COLORS.superseded],
-    ["conflicted", STATUS_COLORS.conflicted],
-    ["needs review", STATUS_COLORS.needs_review],
-    ["rejected", STATUS_COLORS.rejected],
-  ];
-  return (
-    <div className="absolute bottom-2 left-2 flex flex-wrap gap-x-3 gap-y-1 rounded-md bg-white/90 px-2.5 py-1.5 text-[11px] text-slate-600 shadow-sm ring-1 ring-slate-200">
-      <span className="flex items-center gap-1">
-        <span className="h-2.5 w-3.5 rounded-sm border-2 border-indigo-600 bg-indigo-50" /> entity
-      </span>
-      {items.map(([label, color]) => (
-        <span key={label} className="flex items-center gap-1">
-          <span className="h-2.5 w-3.5 rounded-sm" style={{ background: color }} /> {label}
-        </span>
-      ))}
-      <span className="flex items-center gap-1">
-        <span className="w-4 border-t-2 border-dashed border-amber-600" /> depends on
-      </span>
-      <span className="flex items-center gap-1">
-        <span className="w-4 border-t-2 border-dashed border-rose-600" /> conflicts
-      </span>
     </div>
   );
 }

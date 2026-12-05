@@ -1,22 +1,23 @@
-// Layout: header with demo controls · graph + timeline on the left · tabs on the right
-// (Chat, Ingest, Conflict Inbox, Decision log) · fact drawer sliding over the right side.
+// Layout: top bar (brand, what the memory holds, demo controls) · the memory graph, with the
+// timeline and a status strip under it · side panel with Ask, Ingest, Conflict Inbox and the
+// Decision log · a fact drawer that slides over the side panel.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, API_URL, ApiError } from "./api";
-import { ChatPanel } from "./components/ChatPanel";
+import { ChatPanel, type SuggestionGroup } from "./components/ChatPanel";
 import { ConflictsPanel } from "./components/ConflictsPanel";
 import { FactDrawer } from "./components/FactDrawer";
 import { GraphView } from "./components/GraphView";
 import { IngestPanel } from "./components/IngestPanel";
 import { LogPanel } from "./components/LogPanel";
+import { EdgeLegend, MemoryStats } from "./components/MemoryStats";
 import { TimelineSlider } from "./components/TimelineSlider";
 import { summarizeMemory, type MemorySummary } from "./memorySummary";
-import type { GraphResponse, Health, LoadReport, ScenarioInfo } from "./types";
-import { Spinner } from "./ui";
+import type { GraphResponse, LoadReport, ScenarioInfo } from "./types";
+import { Icon, Spinner, niceDate } from "./ui";
 
 type Tab = "chat" | "ingest" | "conflicts" | "log";
 
 export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
   const [apiError, setApiError] = useState("");
   const [waking, setWaking] = useState(false); // the API is still starting up
   const [graph, setGraph] = useState<GraphResponse | null>(null);
@@ -41,10 +42,9 @@ export default function App() {
     const connect = (attempt: number) => {
       api
         .health()
-        .then((h) => {
+        .then(() => {
           if (cancelled) return;
           clearTimeout(timer);
-          setHealth(h);
           setApiError("");
           setWaking(false);
           api.scenarios().then(setScenarios).catch(() => undefined);
@@ -82,7 +82,18 @@ export default function App() {
     return node?.data.id ?? null;
   }, [selectedFact, graph]);
 
-  const suggestions = useMemo(() => [...new Set(scenarios.flatMap((s) => s.questions))], [scenarios]);
+  // Example questions, grouped under the scenario they belong to (each question once)
+  const suggestionGroups = useMemo<SuggestionGroup[]>(() => {
+    const seen = new Set<string>();
+    const groups: SuggestionGroup[] = [];
+    scenarios.forEach((s, i) => {
+      const questions = s.questions.filter((q) => !seen.has(q));
+      questions.forEach((q) => seen.add(q));
+      if (questions.length) groups.push({ title: `${i + 1}. ${s.title}`, questions });
+    });
+    return groups;
+  }, [scenarios]);
+
   const memory = useMemo(() => summarizeMemory(graph, scenarios), [graph, scenarios]);
 
   const tabs: { id: Tab; label: string; badge?: number }[] = [
@@ -93,61 +104,80 @@ export default function App() {
   ];
 
   return (
-    <div className="flex h-screen flex-col bg-slate-100 text-slate-900">
-      <Header
-        health={health}
-        scenarios={scenarios}
-        memory={memory}
-        onChanged={refresh}
-        onLoaded={() => setAsOf(null)}
-      />
+    <div className="flex h-screen flex-col bg-ink-950 text-fg">
+      <Header scenarios={scenarios} memory={memory} onChanged={refresh} onLoaded={() => setAsOf(null)} />
       {waking ? (
-        <div className="flex items-center justify-center gap-2 bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-900">
+        <div className="flex items-center justify-center gap-2 border-b border-amber-400/15 bg-amber-500/10 px-4 py-1.5 text-center text-xs text-amber-200">
           <Spinner />
           Waking up the API. The free hosting tier sleeps when idle, so the first load can take up to a minute.
         </div>
       ) : (
         apiError && (
-          <div className="bg-rose-600 px-4 py-1.5 text-center text-xs text-white">
+          <div className="border-b border-rose-400/20 bg-rose-500/10 px-4 py-1.5 text-center text-xs text-rose-200">
             {apiError} (API: {API_URL})
           </div>
         )
       )}
-      <main className="relative grid min-h-0 flex-1 grid-cols-[1fr_460px]">
+
+      <main className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
         <section className="flex min-h-0 flex-col">
-          <div className="relative min-h-0 flex-1 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:18px_18px]">
-            <GraphView graph={graph} asOf={asOf} selectedFactId={selectedGraphId} onSelectFact={setSelectedFact} />
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-[radial-gradient(ellipse_65%_55%_at_50%_45%,rgb(107_108_240/0.10),transparent_70%)]">
+            <div className="pointer-events-none absolute left-6 top-5 z-10 max-w-md">
+              <h1 className="text-[15px] font-semibold tracking-tight text-fg">Memory graph</h1>
+              <p className="mt-0.5 text-xs leading-relaxed text-fg-subtle">
+                Each entity with its facts: one row per property, versions in time order from left to right. Click
+                a fact to see its history and sources.
+              </p>
+            </div>
             {asOf && (
-              <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-1 text-xs font-medium text-white shadow">
-                Time travel: showing what was true on {asOf.toISOString().slice(0, 10)}
+              <div className="absolute right-6 top-5 z-10 flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent-text ring-1 ring-accent/30">
+                <Icon name="clock" className="h-3.5 w-3.5" />
+                Showing what was true on {niceDate(asOf)}
+              </div>
+            )}
+            <GraphView graph={graph} asOf={asOf} selectedFactId={selectedGraphId} onSelectFact={setSelectedFact} />
+            {graph && graph.edges.length > 0 && (
+              <div className="absolute bottom-3 right-4 z-10 hidden md:block">
+                <EdgeLegend />
               </div>
             )}
           </div>
-          <TimelineSlider graph={graph} asOf={asOf} onChange={setAsOf} />
+          <div className="border-t border-line bg-ink-900">
+            <TimelineSlider graph={graph} asOf={asOf} onChange={setAsOf} />
+            <MemoryStats graph={graph} asOf={asOf} />
+          </div>
         </section>
 
-        <section className="flex min-h-0 flex-col border-l border-slate-200 bg-slate-50">
-          <nav className="flex border-b border-slate-200 bg-white">
+        <section className="flex min-h-0 flex-col border-l border-line bg-ink-900">
+          <nav className="flex gap-1 border-b border-line px-3">
             {tabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`flex flex-1 items-center justify-center gap-1.5 border-b-2 px-2 py-2.5 text-sm font-medium ${
-                  tab === t.id ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"
+                className={`relative flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium transition ${
+                  tab === t.id ? "text-fg" : "text-fg-subtle hover:text-fg-muted"
                 }`}
               >
                 {t.label}
                 {t.badge ? (
-                  <span className="rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">{t.badge}</span>
+                  <span className="rounded-full bg-rose-500/15 px-1.5 text-[10px] font-semibold text-rose-300 ring-1 ring-rose-400/30">
+                    {t.badge}
+                  </span>
                 ) : null}
+                {tab === t.id && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent" />}
               </button>
             ))}
           </nav>
           <div className="min-h-0 flex-1">
             {/* Chat stays mounted so the conversation survives tab switches */}
             <div className={tab === "chat" ? "h-full" : "hidden"}>
-              <ChatPanel asOf={asOf} suggestions={suggestions} memoryLabel={memory?.label} onSelectFact={setSelectedFact} />
+              <ChatPanel
+                asOf={asOf}
+                groups={suggestionGroups}
+                memoryLabel={memory?.label}
+                onSelectFact={setSelectedFact}
+              />
             </div>
             {tab === "ingest" && <IngestPanel onChanged={refresh} onSelectFact={setSelectedFact} />}
             {tab === "conflicts" && <ConflictsPanel version={version} onChanged={refresh} onSelectFact={setSelectedFact} />}
@@ -169,13 +199,11 @@ export default function App() {
 }
 
 function Header({
-  health,
   scenarios,
   memory,
   onChanged,
   onLoaded,
 }: {
-  health: Health | null;
   scenarios: ScenarioInfo[];
   memory: MemorySummary | null;
   onChanged: () => void;
@@ -185,6 +213,7 @@ function Header({
   const [busy, setBusy] = useState<"" | "load" | "reset">("");
   const [report, setReport] = useState<LoadReport | null>(null);
   const [error, setError] = useState("");
+  const selected = scenarios.find((s) => s.id === choice);
 
   async function run(kind: "load" | "reset") {
     if (kind === "reset" && !window.confirm("Wipe the whole memory?")) return;
@@ -214,38 +243,33 @@ function Header({
   }
 
   const steps = report?.report.flatMap((s) => s.steps) ?? [];
-  const selected = scenarios.find((s) => s.id === choice);
+  const empty = memory?.label === "empty";
 
   return (
-    <header className="relative z-30 flex items-center gap-4 border-b border-slate-200 bg-white px-4 py-2.5">
-      <div className="flex items-center gap-2.5">
-        <img src="/favicon.svg" alt="" className="h-8 w-8" />
-        <div>
-          <div className="text-base font-bold leading-tight">MemoryMesh</div>
-          <div className="text-[11px] leading-tight text-slate-500">Conflict-aware long-term memory for AI agents</div>
+    <header className="relative z-30 flex h-14 shrink-0 items-center gap-4 border-b border-line bg-ink-950 px-5">
+      <div className="flex items-center gap-3">
+        <img src="/favicon.svg" alt="" className="h-7 w-7" />
+        <div className="leading-tight">
+          <div className="text-[15px] font-semibold tracking-tight">MemoryMesh</div>
+          <div className="text-[11px] text-fg-subtle">Conflict-aware long-term memory</div>
         </div>
       </div>
-      {health && (
-        <div className="hidden gap-1.5 text-[11px] xl:flex">
-          <Pill label="graph" value={health.store === "Neo4jStore" ? "Neo4j" : "in-memory"} />
-          <Pill label="LLM" value={health.llm ?? "off (rules only)"} />
-          <Pill label="embeddings" value={health.embedder.split(" ")[0].replace("sentence-transformers/", "")} />
-        </div>
-      )}
-      <div className="ml-auto flex items-center gap-2">
+
+      <div className="ml-auto flex min-w-0 items-center gap-3">
         {memory && (
-          <span
-            className="max-w-[300px] truncate rounded-full bg-indigo-50 px-2.5 py-1 text-xs text-indigo-900 ring-1 ring-indigo-200"
-            title={memory.title}
-          >
-            <span className="text-indigo-500">In memory:</span> {memory.label}
-          </span>
+          <div className="hidden min-w-0 items-center gap-2 text-xs lg:flex" title={memory.title}>
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${empty ? "bg-fg-subtle" : "bg-emerald-400"}`} />
+            <span className="shrink-0 text-fg-subtle">In memory</span>
+            <span className="truncate text-fg-muted">{memory.label}</span>
+          </div>
         )}
+        <span className="hidden h-5 w-px bg-line lg:block" />
         <select
           value={choice}
           onChange={(e) => setChoice(e.target.value)}
-          className="max-w-[260px] rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+          className="h-8 max-w-[240px] rounded-lg border border-line-strong bg-ink-850 px-2.5 text-[13px] text-fg outline-none focus:border-accent"
           title={selected?.description}
+          aria-label="Demo scenario"
         >
           <option value="all">All demo scenarios</option>
           {scenarios.map((s, i) => (
@@ -258,7 +282,7 @@ function Header({
           type="button"
           onClick={() => run("load")}
           disabled={busy !== ""}
-          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+          className="h-8 rounded-lg bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover disabled:opacity-50"
         >
           {busy === "load" ? <Spinner /> : "Load demo"}
         </button>
@@ -266,41 +290,44 @@ function Header({
           type="button"
           onClick={() => run("reset")}
           disabled={busy !== ""}
-          className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
+          className="h-8 rounded-lg px-3 text-[13px] font-medium text-fg-muted ring-1 ring-line-strong transition hover:bg-ink-800 hover:text-fg disabled:opacity-50"
         >
           {busy === "reset" ? <Spinner /> : "Reset"}
         </button>
       </div>
+
       {(report || error) && (
-        <div className="absolute right-4 top-full mt-2 w-[440px] rounded-lg bg-white p-3 text-xs shadow-xl ring-1 ring-slate-200">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-semibold text-slate-700">
-              {error ? "Load failed" : `Loaded ${report!.loaded.length} scenario${report!.loaded.length > 1 ? "s" : ""}: ${steps.length} inputs`}
+        <div className="absolute right-5 top-full mt-2 w-[460px] rounded-xl bg-ink-850 p-4 text-xs shadow-2xl shadow-black/60 ring-1 ring-line-strong">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="font-semibold text-fg">
+              {error
+                ? "Load failed"
+                : `Loaded ${report!.loaded.length} scenario${report!.loaded.length > 1 ? "s" : ""} · ${steps.length} inputs`}
             </span>
-            <button type="button" className="text-slate-400 hover:text-slate-700" onClick={() => { setReport(null); setError(""); }}>
-              ×
+            <button
+              type="button"
+              className="rounded p-0.5 text-fg-subtle hover:bg-ink-800 hover:text-fg"
+              onClick={() => {
+                setReport(null);
+                setError("");
+              }}
+              aria-label="Close"
+            >
+              <Icon name="close" className="h-4 w-4" />
             </button>
           </div>
-          {error && <div className="text-rose-700">{error}</div>}
-          <ul className="max-h-72 space-y-1 overflow-y-auto">
+          {error && <div className="text-rose-300">{error}</div>}
+          <ul className="max-h-72 space-y-1.5 overflow-y-auto">
             {steps.map((s, i) => (
-              <li key={i} className="flex gap-2">
-                <span className={s.ok ? "text-emerald-600" : "text-rose-600"}>{s.ok ? "✓" : "✗"}</span>
-                <span className="w-36 shrink-0 font-mono text-[10px] text-slate-500">{s.actions.join(", ")}</span>
-                <span className="text-slate-700">{s.note}</span>
+              <li key={i} className="flex items-start gap-2.5">
+                <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${s.ok ? "bg-emerald-400" : "bg-rose-400"}`} />
+                <span className="w-32 shrink-0 font-mono text-[10.5px] text-fg-subtle">{s.actions.join(", ")}</span>
+                <span className="text-fg-muted">{s.note}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
     </header>
-  );
-}
-
-function Pill({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">
-      <span className="text-slate-400">{label}</span> {value}
-    </span>
   );
 }
