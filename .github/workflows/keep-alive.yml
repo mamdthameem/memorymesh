@@ -1,0 +1,49 @@
+# Keeps the live demo usable while SNH'26 judges look at it (evaluation: Dec 7-13, 2026).
+# - Render's free tier spins the API down after 15 minutes without traffic, and waking it takes up
+#   to a minute, so this calls it every 10 minutes.
+# - Neo4j Aura Free pauses after 72 hours without queries. /health never touches the database, so
+#   the job also calls /entities, which reads the memory graph.
+# - The demo memory is shared. If someone reset it or loaded a single scenario, the run fails, and
+#   GitHub emails the repo owner, who restores it with "Load demo" in the UI.
+# It runs only from Dec 5 to Dec 14 (UTC), so it stops by itself after the results.
+# Scheduled runs can start a few minutes late when GitHub is busy.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "*/10 * 5-14 12 *"
+  workflow_dispatch: # "Run workflow" button on the Actions tab, for a manual check
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      API: https://memorymesh-api-fqvz.onrender.com
+      # The subjects of the six demo scenarios (demo/scenarios/*.json), as normalized entity names
+      DEMO_ENTITIES: analytics-db,auth-service,billing-lib-v2,billing-service,payments-team,prod-server-01,reporting-server,staging-server-01
+    steps:
+      - name: Wake the API
+        run: curl --fail --silent --show-error --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 "$API/health"
+
+      - name: Read the memory graph and check that the demo is complete
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys, urllib.request
+
+          with urllib.request.urlopen(os.environ["API"] + "/entities", timeout=90) as response:
+              entities = json.load(response)
+          names = {e["name"] for e in entities}
+          facts = sum(e["fact_count"] for e in entities)
+          print(f"Live memory: {len(entities)} entities, {facts} facts")
+
+          missing = sorted(set(os.environ["DEMO_ENTITIES"].split(",")) - names)
+          if missing:
+              print(
+                  "::error::The demo memory is incomplete (missing: " + ", ".join(missing) + "). "
+                  "Open the UI, choose 'All demo scenarios' and press 'Load demo'."
+              )
+              sys.exit(1)
+          EOF

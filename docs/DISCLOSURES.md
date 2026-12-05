@@ -59,6 +59,7 @@ commit that starts using it, with its license and purpose.
 | Groq Cloud (free tier) | LLM inference API | Dec 2, 2026 |
 | Render (free web service, Singapore) | Hosts the FastAPI backend (`render.yaml`) | Dec 5, 2026 |
 | Vercel (Hobby) | Hosts the React UI (static build of `frontend/`) | Dec 5, 2026 |
+| GitHub Actions | Scheduled keep-alive (`.github/workflows/keep-alive.yml`): calls the live API every 10 minutes from Dec 5 to Dec 14 so the free tiers don't sleep, and checks that the demo memory is complete. Uses only `curl` and Python on GitHub's runner, no third-party actions | Dec 5, 2026 |
 
 ## Datasets
 
