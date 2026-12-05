@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 
 from app.demo import load_scenarios, plan, run_scenarios
+from app.normalize import normalize_entity_name
 from app.routes.deps import LockDep, MeshDep
 
 router = APIRouter(prefix="/demo", tags=["demo"])
@@ -20,6 +21,11 @@ def scenarios() -> list[dict[str, Any]]:
             "title": s.title,
             "description": s.description,
             "requires": s.requires,
+            # The entities this scenario's facts are about, named as the memory stores them.
+            # The UI compares them with the graph to show which scenarios are loaded right now.
+            "entities": sorted(
+                {normalize_entity_name(f.subject) for st in s.steps for f in st.facts}
+            ),
             "steps": [
                 {"note": st.note, "text": st.text, "source": st.source.name} for st in s.steps
             ],

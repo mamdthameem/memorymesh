@@ -9,6 +9,7 @@ import { GraphView } from "./components/GraphView";
 import { IngestPanel } from "./components/IngestPanel";
 import { LogPanel } from "./components/LogPanel";
 import { TimelineSlider } from "./components/TimelineSlider";
+import { summarizeMemory, type MemorySummary } from "./memorySummary";
 import type { GraphResponse, Health, LoadReport, ScenarioInfo } from "./types";
 import { Spinner } from "./ui";
 
@@ -82,6 +83,7 @@ export default function App() {
   }, [selectedFact, graph]);
 
   const suggestions = useMemo(() => [...new Set(scenarios.flatMap((s) => s.questions))], [scenarios]);
+  const memory = useMemo(() => summarizeMemory(graph, scenarios), [graph, scenarios]);
 
   const tabs: { id: Tab; label: string; badge?: number }[] = [
     { id: "chat", label: "Ask" },
@@ -92,7 +94,13 @@ export default function App() {
 
   return (
     <div className="flex h-screen flex-col bg-slate-100 text-slate-900">
-      <Header health={health} scenarios={scenarios} onChanged={refresh} onLoaded={() => setAsOf(null)} />
+      <Header
+        health={health}
+        scenarios={scenarios}
+        memory={memory}
+        onChanged={refresh}
+        onLoaded={() => setAsOf(null)}
+      />
       {waking ? (
         <div className="flex items-center justify-center gap-2 bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-900">
           <Spinner />
@@ -139,7 +147,7 @@ export default function App() {
           <div className="min-h-0 flex-1">
             {/* Chat stays mounted so the conversation survives tab switches */}
             <div className={tab === "chat" ? "h-full" : "hidden"}>
-              <ChatPanel asOf={asOf} suggestions={suggestions} onSelectFact={setSelectedFact} />
+              <ChatPanel asOf={asOf} suggestions={suggestions} memoryLabel={memory?.label} onSelectFact={setSelectedFact} />
             </div>
             {tab === "ingest" && <IngestPanel onChanged={refresh} onSelectFact={setSelectedFact} />}
             {tab === "conflicts" && <ConflictsPanel version={version} onChanged={refresh} onSelectFact={setSelectedFact} />}
@@ -163,11 +171,13 @@ export default function App() {
 function Header({
   health,
   scenarios,
+  memory,
   onChanged,
   onLoaded,
 }: {
   health: Health | null;
   scenarios: ScenarioInfo[];
+  memory: MemorySummary | null;
   onChanged: () => void;
   onLoaded: () => void;
 }) {
@@ -178,6 +188,16 @@ function Header({
 
   async function run(kind: "load" | "reset") {
     if (kind === "reset" && !window.confirm("Wipe the whole memory?")) return;
+    // Loading one scenario wipes the others: say so before it happens
+    if (
+      kind === "load" &&
+      choice !== "all" &&
+      !window.confirm(
+        `Load only "${selected?.title ?? choice}"?\n\nThis replaces the whole memory: the other demo scenarios ` +
+          `and anything you ingested are removed. Choose "All demo scenarios" to load everything.`,
+      )
+    )
+      return;
     setBusy(kind);
     setError("");
     setReport(null);
@@ -213,6 +233,14 @@ function Header({
         </div>
       )}
       <div className="ml-auto flex items-center gap-2">
+        {memory && (
+          <span
+            className="max-w-[300px] truncate rounded-full bg-indigo-50 px-2.5 py-1 text-xs text-indigo-900 ring-1 ring-indigo-200"
+            title={memory.title}
+          >
+            <span className="text-indigo-500">In memory:</span> {memory.label}
+          </span>
+        )}
         <select
           value={choice}
           onChange={(e) => setChoice(e.target.value)}

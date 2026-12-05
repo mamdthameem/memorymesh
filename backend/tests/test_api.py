@@ -38,6 +38,22 @@ def test_demo_load_all_reports_expected_actions(client):
     assert len(client.get("/demo/scenarios").json()) == 6
 
 
+def test_scenario_entities_match_what_loading_stores(client):
+    """The UI tells which scenarios are loaded by looking for these names in the graph."""
+    listed = {s["id"]: s for s in client.get("/demo/scenarios").json()}
+    # normalized the way the memory stores it, not "billing-lib v2" as written in the JSON
+    assert "billing-lib-v2" in listed["server-upgrade"]["entities"]
+    assert listed["time-travel"]["entities"] == []  # uses scenario 1's data
+    assert listed["time-travel"]["requires"] == ["server-upgrade"]
+    for scenario_id, scenario in listed.items():
+        client.post(f"/demo/load/{scenario_id}")  # wipes the memory first
+        stored = {e["name"] for e in client.get("/entities").json() if e["fact_count"]}
+        expected = set(scenario["entities"])
+        for required in scenario["requires"]:
+            expected |= set(listed[required]["entities"])
+        assert stored == expected, scenario_id
+
+
 def test_facts_filters_and_detail(loaded):
     facts = loaded.get("/facts", params={"entity": "Prod Server 01"}).json()
     assert {f["object"] for f in facts} == {"3.10", "3.12"}

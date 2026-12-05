@@ -7,6 +7,7 @@ import { Spinner, StatusBadge, day, withCitations } from "../ui";
 
 interface Turn {
   question: string;
+  memory?: string; // what the memory held when the question was asked
   response?: QueryResponse;
   error?: string;
 }
@@ -14,6 +15,7 @@ interface Turn {
 interface Props {
   asOf: Date | null; // slider position; used when "use timeline date" is on
   suggestions: string[];
+  memoryLabel?: string; // e.g. "3. Low-trust rumor is rejected · 2 facts"
   onSelectFact: (id: string) => void;
 }
 
@@ -31,7 +33,7 @@ const WARNING_TITLE: Record<string, string> = {
   no_longer_current: "No longer current",
 };
 
-export function ChatPanel({ asOf, suggestions, onSelectFact }: Props) {
+export function ChatPanel({ asOf, suggestions, memoryLabel, onSelectFact }: Props) {
   const [question, setQuestion] = useState("");
   const [compare, setCompare] = useState(true);
   const [useSlider, setUseSlider] = useState(false);
@@ -43,7 +45,7 @@ export function ChatPanel({ asOf, suggestions, onSelectFact }: Props) {
     if (!text || busy) return;
     setBusy(true);
     setQuestion("");
-    setTurns((t) => [...t, { question: text }]);
+    setTurns((t) => [...t, { question: text, memory: memoryLabel }]);
     try {
       const response = await api.query({
         question: text,
@@ -174,6 +176,13 @@ function TurnView({ turn, onSelectFact }: { turn: Turn; onSelectFact: (id: strin
               </span>
             </div>
             <p className="text-sm leading-relaxed text-slate-800">{withCitations(r.answer, onSelectFact)}</p>
+            {/* No fact used and no known name in the question: say why, so "I do not know" isn't a mystery */}
+            {r.cited.length === 0 && r.entities.length === 0 && (
+              <div className="mt-2 rounded bg-slate-50 px-2 py-1 text-xs text-slate-600 ring-1 ring-slate-200">
+                No stored fact is about the names in this question.
+                {turn.memory ? ` Memory held: ${turn.memory}.` : ""}
+              </div>
+            )}
             {r.warnings.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {r.warnings.map((w, i) => (

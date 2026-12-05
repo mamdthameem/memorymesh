@@ -182,6 +182,7 @@ export interface ScenarioInfo {
   title: string;
   description: string;
   requires: string[];
+  entities: string[]; // what its facts are about, as the memory names them
   steps: { note: string; text: string; source: string }[];
   questions: string[];
 }
