@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -113,9 +114,14 @@ def load_cases(path: Path = CASES_FILE) -> list[Case]:
 
 
 def _norm(text: str) -> str:
-    """Lowercase; '-', '_' and '/' become spaces; [F3]/[N2] citations removed."""
-    text = re.sub(r"\[[FN]\d+\]", " ", text.lower())
-    return " ".join(re.sub(r"[-_/]", " ", text).split())
+    """Lowercase; hyphens of any kind, '_' and '/' become spaces; [F3]/[N2] citations removed.
+
+    LLMs often write typographic characters ('eu‑west‑1' with U+2011 non-breaking hyphens,
+    U+202F narrow spaces), so text is NFKC-normalised and every dash variant counts as '-'.
+    """
+    text = unicodedata.normalize("NFKC", text).lower()
+    text = re.sub(r"\[[FN]\d+\]", " ", text)
+    return " ".join(re.sub(r"[-_/‐-―−]", " ", text).split())
 
 
 def mentions(answer: str, value: str) -> bool:

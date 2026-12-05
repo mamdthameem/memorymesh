@@ -34,6 +34,10 @@ def test_value_matching_respects_version_boundaries(run_eval):
     assert not run_eval.mentions("It runs Python 3.12", "3.1")
     assert not run_eval.mentions("It runs 3.10.4", "3.10")
     assert run_eval.mentions("prod_server-01 [F2]", "prod-server-01")
+    # typographic characters LLMs write: non-breaking hyphen, narrow no-break space
+    assert run_eval.mentions("hosted in eu\u2011west\u20111 [N1]", "eu-west-1")
+    assert run_eval.mentions("owned by the apps\u2011team", "apps-team")
+    assert run_eval.mentions("PostgreSQL\u202f15.4", "postgresql 15.4")
 
 
 def test_rule_grading(run_eval):
