@@ -345,6 +345,7 @@ memorymesh/
   - Deploy the Render API **in the same region as the Aura instance**: from the dev PC an Aura round trip is ~137 ms and an ingest makes 6–10 queries (1–2 s per fact); co-located it is a few ms.
   - Render free tier has 512 MB RAM: check memory with fastembed loaded. If it does not fit, set `EMBEDDING_BACKEND=lexical` and say so honestly in the README. The model (~87 MB) downloads on first start into `.cache/models`.
   - Eval honesty note: in the Dec 4 smoke test the baseline LLM answered simple supersede questions correctly (it sees dates in the notes). MemoryMesh's measurable edge is on dependencies (needs_review), conflicts, low-trust rumors, late history and context. The eval set must cover all case types; report whatever the numbers are.
+  - **Eval done (Dec 5 morning):** 44 cases / 110 facts / 69 questions in `eval/scenarios.jsonl`; `eval/run_eval.py`; method, results and run history in `eval/README.md`. Reference run `eval/results/20261205T054227Z.json`; live latency only in run 1 (`20261205T054002Z.json`). Real finding: the edge is on as-of questions, rumors and conflicts; on context, list and uncertain questions the baseline tied (it reasons from dated raw notes), so do not claim an edge there. `--extract` mode (LLM extraction end to end) has not been run yet (token budget).
 - [ ] **Dec 6 (morning)** — demo video, check all links in incognito, tag `v1.0-submission`, **submit**
 
 Priority if time runs short: working end-to-end demo path (scenario 1 + 6) > UI polish > extra scenarios > stretch features.

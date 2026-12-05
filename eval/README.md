@@ -77,6 +77,57 @@ python eval/run_eval.py --extract    # also let the LLM extract the facts from t
 LLM responses are cached in `.cache/llm/` (keyed by model + prompt), so a second run of the same
 code is free and gives the same answers.
 
+## Results
+
+Reference run: [`results/20261205T054227Z.json`](results/20261205T054227Z.json) (commit `5e2e38e`,
+structured mode, `openai/gpt-oss-120b`, all-MiniLM-L6-v2 via fastembed).
+
+**Contradiction engine** (MemoryMesh only; the baseline makes no such decisions):
+
+- Resolution action accuracy: **100.0% (110/110 facts)**: NEW 52/52, SUPERSEDE 18/18,
+  COEXIST 11/11, DUPLICATE 7/7, REJECT 6/6, REFINE 5/5, HISTORICAL 5/5, CONFLICT 4/4,
+  COEXIST+SUPERSEDE 2/2
+- Dependency propagation (right number of facts flagged `needs_review`): **100.0% (5/5 checks)**
+- LLM calls per ingest: **0.0**, because the rules decided every case and the LLM judge was never needed
+
+**Question answering** (69 questions, same LLM for both):
+
+| | MemoryMesh | Naive RAG |
+|---|---|---|
+| **QA accuracy** | **100.0%** (69/69) | **81.2%** (56/69) |
+| current (n=31) | 100.0% | 90.3% |
+| as_of (n=17) | 100.0% | 52.9% |
+| context (n=9) | 100.0% | 100.0% |
+| conflict (n=4) | 100.0% | 50.0% |
+| list (n=4) | 100.0% | 100.0% |
+| uncertain (n=4) | 100.0% | 100.0% |
+| Stale-answer rate (42 questions with an outdated value) | 0.0% | 2.4% |
+| Wrong-answer rate (16 questions with a rumor / other-context value) | 0.0% | 18.8% |
+
+Baseline misses: 8 × "I do not know" (7 of them "as of" questions: it had the dated notes but
+did not work out which one was valid then), 3 × repeating a low-trust rumor as fact, 1 × picking
+one side of a conflict, 1 × an outdated value for a past date.
+
+How to read this: MemoryMesh's edge is on **time ("as of") questions, low-trust rumors and
+conflicts**. On context, list and "uncertain" questions, and on most "current" ones, the baseline
+did as well. A strong LLM reading dated raw notes can often work those out itself.
+
+**Latency** (from run 1, [`results/20261205T054002Z.json`](results/20261205T054002Z.json), the
+only run with live LLM calls; 65 of 69 answers per system were live, 4 had been cached by a trial
+run): average query **2.26 s** for MemoryMesh and **2.08 s** for the baseline, mostly Groq time.
+Later runs reused the cached answers, so their query times are not LLM latency (the files say so
+in `metrics.llm.latency_note`).
+
+### Run history
+
+All runs are kept. Every run on Dec 5, 2026 used the same 44 cases.
+
+| File | Commit | What happened |
+|---|---|---|
+| `20261205T054002Z.json` | `bc35d13` | First full run, live LLM answers. **Grader bug:** the LLM wrote some values with typographic hyphens (`eu‑west‑1`, U+2011), which the normaliser did not match, so 4 correct answers were graded `no_answer` (3 baseline, 1 MemoryMesh; the fix commit's message says 3, which undercounts). Its QA numbers are superseded; its latency numbers are the live ones |
+| `20261205T054126Z.json` | `4ff8ab5` | Grader fixed. Same answers (from the cache); only those 4 verdicts changed, from `no_answer` to `correct`. `git_dirty` was wrongly `true` (it counted the untracked run-1 file) |
+| `20261205T054227Z.json` | `5e2e38e` | Same as above with honest metadata (`git_dirty` ignores untracked files; cached latency flagged). **Reference run** |
+
 ## Limits (read before quoting numbers)
 
 - The cases were written by the same developer who wrote the rules, from the spec in CLAUDE.md

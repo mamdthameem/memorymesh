@@ -1,0 +1,4468 @@
+{
+ "run_id": "20261205T054002Z",
+ "created_at": "2026-12-05T05:40:02.912033+00:00",
+ "git_commit": "bc35d13",
+ "git_dirty": false,
+ "config": {
+  "mode": "structured",
+  "llm": "openai/gpt-oss-120b",
+  "grader": "rules first; LLM grader (same model) only for mixed answers and 'uncertain' questions",
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2 (fastembed / ONNX)",
+  "store": "in-memory (same engine code as the Neo4j store)",
+  "eval_now": "2026-12-01T12:00:00+00:00",
+  "cases_file": "eval\\scenarios.jsonl",
+  "cases": 44,
+  "questions": 69,
+  "case_filter": [],
+  "seconds": 322.0
+ },
+ "metrics": {
+  "engine": {
+   "facts": 110,
+   "action_accuracy": 1.0,
+   "action_correct": 110,
+   "per_action": {
+    "COEXIST": {
+     "n": 11,
+     "correct": 11,
+     "accuracy": 1.0
+    },
+    "COEXIST+SUPERSEDE": {
+     "n": 2,
+     "correct": 2,
+     "accuracy": 1.0
+    },
+    "CONFLICT": {
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0
+    },
+    "DUPLICATE": {
+     "n": 7,
+     "correct": 7,
+     "accuracy": 1.0
+    },
+    "HISTORICAL": {
+     "n": 5,
+     "correct": 5,
+     "accuracy": 1.0
+    },
+    "NEW": {
+     "n": 52,
+     "correct": 52,
+     "accuracy": 1.0
+    },
+    "REFINE": {
+     "n": 5,
+     "correct": 5,
+     "accuracy": 1.0
+    },
+    "REJECT": {
+     "n": 6,
+     "correct": 6,
+     "accuracy": 1.0
+    },
+    "SUPERSEDE": {
+     "n": 18,
+     "correct": 18,
+     "accuracy": 1.0
+    }
+   },
+   "propagation_accuracy": 1.0,
+   "propagation_checks": 5,
+   "extra_facts": 0,
+   "avg_ingest_ms_per_step": 1.3
+  },
+  "memorymesh": {
+   "questions": 69,
+   "accuracy": 0.9855,
+   "verdicts": {
+    "correct": 68,
+    "no_answer": 1
+   },
+   "by_type": {
+    "current": {
+     "n": 31,
+     "correct": 30,
+     "accuracy": 0.9677
+    },
+    "as_of": {
+     "n": 17,
+     "correct": 17,
+     "accuracy": 1.0
+    },
+    "context": {
+     "n": 9,
+     "correct": 9,
+     "accuracy": 1.0
+    },
+    "conflict": {
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0
+    },
+    "list": {
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0
+    },
+    "uncertain": {
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0
+    }
+   },
+   "stale_answer_rate": 0.0,
+   "stale_pool": 42,
+   "wrong_answer_rate": 0.0,
+   "wrong_pool": 16,
+   "avg_query_seconds": 2.256,
+   "answered_by": {
+    "llm": 69
+   },
+   "graded_by": {
+    "rule": 65,
+    "llm": 4
+   }
+  },
+  "baseline": {
+   "questions": 69,
+   "accuracy": 0.7681,
+   "verdicts": {
+    "correct": 53,
+    "no_answer": 11,
+    "wrong": 4,
+    "stale": 1
+   },
+   "by_type": {
+    "current": {
+     "n": 31,
+     "correct": 28,
+     "accuracy": 0.9032
+    },
+    "as_of": {
+     "n": 17,
+     "correct": 8,
+     "accuracy": 0.4706
+    },
+    "context": {
+     "n": 9,
+     "correct": 9,
+     "accuracy": 1.0
+    },
+    "conflict": {
+     "n": 4,
+     "correct": 0,
+     "accuracy": 0.0
+    },
+    "list": {
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0
+    },
+    "uncertain": {
+     "n": 4,
+     "correct": 4,
+     "accuracy": 1.0
+    }
+   },
+   "stale_answer_rate": 0.0238,
+   "stale_pool": 42,
+   "wrong_answer_rate": 0.1875,
+   "wrong_pool": 16,
+   "avg_query_seconds": 2.084,
+   "answered_by": {
+    "llm": 69
+   },
+   "graded_by": {
+    "rule": 64,
+    "llm": 5
+   }
+  },
+  "llm": {
+   "ingest": {
+    "requests": 0,
+    "cache_hits": 0,
+    "errors": 0,
+    "seconds": 0.0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0
+   },
+   "answer": {
+    "requests": 69,
+    "cache_hits": 4,
+    "errors": 0,
+    "seconds": 154.11,
+    "prompt_tokens": 24981,
+    "completion_tokens": 4584
+   },
+   "baseline": {
+    "requests": 69,
+    "cache_hits": 4,
+    "errors": 0,
+    "seconds": 141.77,
+    "prompt_tokens": 18204,
+    "completion_tokens": 4962
+   },
+   "grader": {
+    "requests": 9,
+    "cache_hits": 1,
+    "errors": 0,
+    "seconds": 22.21,
+    "prompt_tokens": 2684,
+    "completion_tokens": 522
+   },
+   "requests_per_ingest": 0.0
+  }
+ },
+ "cases": [
+  {
+   "id": "sup-01",
+   "category": "supersede",
+   "description": "Server upgraded from Python 3.9 to 3.11.",
+   "steps": [
+    {
+     "text": "Deploy log 2026-02-03: prod-api-01 provisioned with Python 3.9.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0016,
+     "error": ""
+    },
+    {
+     "text": "Ops chat: prod-api-01 is now on Python 3.11, upgrade done this morning.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0034,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "What Python version does prod-api-01 run now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "prod-api-01 runs Python version 3.11 [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 0.026,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "prod-api-01 is currently running Python 3.11 [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 0.036,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "What Python version did prod-api-01 run in April?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "In April, prod-api-01 was running Python version 3.9 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.016,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "I do not know.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 0.002,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-02",
+   "category": "supersede",
+   "description": "Database ownership moves to another team.",
+   "steps": [
+    {
+     "text": "CMDB: payments-db owner is the data-platform-team.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0011,
+     "error": ""
+    },
+    {
+     "text": "CMDB: payments-db owner changed to storage-team.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.003,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who owns payments-db now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The owner of payments-db is the storage-team [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 0.58,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The payments-db is now owned by the storage-team [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 0.671,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Who owned payments-db in May?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The owner of payments-db in May 2026 was the data-platform-team [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.604,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "In May 2026, payments-db was owned by the data-platform-team [N1][N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 0.689,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-03",
+   "category": "supersede",
+   "description": "Customer upgrades their subscription plan.",
+   "steps": [
+    {
+     "text": "Billing system: Lumen Bakery subscribed to the Starter plan.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Billing system: Lumen Bakery moved to the Business plan.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0013,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which plan is Lumen Bakery on?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Lumen Bakery is on the Business plan [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 0.381,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Lumen Bakery is on the Business plan [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 0.713,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which plan was Lumen Bakery on in June?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Lumen Bakery was on the Starter plan in June 2026 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.505,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Lumen Bakery was on the Starter plan in June [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 0.641,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-04",
+   "category": "supersede",
+   "description": "Customer moves to a new city.",
+   "steps": [
+    {
+     "text": "CRM record: customer Asha Verma lives in Pune.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0006,
+     "error": ""
+    },
+    {
+     "text": "Support ticket from Asha Verma: please update my address, I moved to Chennai.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0011,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Where does Asha Verma live?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Asha Verma lives in Chennai [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 0.588,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Asha Verma lives in Chennai [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 0.718,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Where did Asha Verma live in August?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Asha Verma lived in Pune in August 2026 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.511,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Asha Verma lived in Pune in August [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 0.588,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-05",
+   "category": "supersede",
+   "description": "A user's preferred editor changes (personal assistant memory).",
+   "steps": [
+    {
+     "text": "Nila: I do all my coding in VS Code.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    },
+    {
+     "text": "Nila: I switched to Neovim last week and I'm not going back.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0013,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which editor does Nila prefer?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nila prefers the Neovim editor [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 0.35,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Nila prefers Neovim, as she switched to it last week and isn’t going back [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 0.5,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which editor did Nila prefer in March?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nila preferred the VS Code editor in March [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.778,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "I do not know.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 0.521,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-06",
+   "category": "supersede",
+   "description": "Three releases in a row.",
+   "steps": [
+    {
+     "text": "Release notes: search-service 1.4 deployed.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0011,
+     "error": ""
+    },
+    {
+     "text": "Release notes: search-service 1.5 deployed.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0014,
+     "error": ""
+    },
+    {
+     "text": "Release notes: search-service 2.0 deployed.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0013,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which version of search-service is deployed now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The deployed search-service version is 2.0 [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 0.594,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The currently deployed version of search-service is 2.0 [N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 0.703,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which version of search-service was deployed in May?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The deployed version of search-service in May was 1.5 [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.639,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "I do not know.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 0.36,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-07",
+   "category": "supersede",
+   "description": "An incident starts and is resolved.",
+   "steps": [
+    {
+     "text": "Status page: checkout-api is degraded.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Status page: checkout-api is operational again.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0016,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "What is the status of checkout-api right now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "checkout‑api is currently operational [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 0.644,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "checkout-api is operational again [N2]",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 0.593,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "What was the status of checkout-api on 2026-11-11?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "checkout-api was degraded on 2026-11-11 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.74,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "I do not know the status of checkout‑api on 2026‑11‑11.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 0.585,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-08",
+   "category": "supersede",
+   "description": "A cluster migrates to another region.",
+   "steps": [
+    {
+     "text": "CMDB: backup-cluster runs in us-east-1.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0012,
+     "error": ""
+    },
+    {
+     "text": "Migration report: backup-cluster now runs in eu-central-1.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0017,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which region is backup-cluster in?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The backup-cluster is located in the eu-central-1 region [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 0.694,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "backup-cluster runs in eu-central-1 [N2]",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 0.661,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which region was backup-cluster in during March?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The backup‑cluster was in the us-east-1 region during March. [F1]",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 0.555,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "In March, backup-cluster was running in us-east-1 [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.706,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dup-01",
+   "category": "duplicate",
+   "description": "Two sources agree on an owner.",
+   "steps": [
+    {
+     "text": "Team wiki: auth-gateway is owned by the identity-team.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    },
+    {
+     "text": "Service catalog: auth-gateway owner = identity-team.",
+     "expected": [
+      "DUPLICATE"
+     ],
+     "actual": [
+      "DUPLICATE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0017,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who owns auth-gateway?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "auth-gateway is owned by the identity-team [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.713,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "auth-gateway is owned by the identity-team [N1][N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 0.528,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dup-02",
+   "category": "duplicate",
+   "description": "The same preference is repeated three times.",
+   "steps": [
+    {
+     "text": "Nila: please always use dark theme for me.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    },
+    {
+     "text": "App settings: Nila theme = dark.",
+     "expected": [
+      "DUPLICATE"
+     ],
+     "actual": [
+      "DUPLICATE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0006,
+     "error": ""
+    },
+    {
+     "text": "Nila: dark theme again please, light hurts my eyes.",
+     "expected": [
+      "DUPLICATE"
+     ],
+     "actual": [
+      "DUPLICATE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0005,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which theme does Nila prefer?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nila prefers the dark theme [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 3.521,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Nila prefers the dark theme.[N2][N1][N3]",
+      "answered_by": "llm",
+      "cited": [
+       "N2",
+       "N1",
+       "N3"
+      ],
+      "seconds": 2.632,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dup-03",
+   "category": "duplicate",
+   "description": "A vaguer restatement agrees with a precise fact.",
+   "steps": [
+    {
+     "text": "Runbook: ml-worker-3 runs Python 3.11.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Ops chat: ml-worker-3 is on Python 3, I think.",
+     "expected": [
+      "DUPLICATE"
+     ],
+     "actual": [
+      "DUPLICATE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0006,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which Python version does ml-worker-3 run?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "ml-worker-3 runs Python version 3.11 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.685,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "ml-worker-3 runs Python 3.11. [N1]",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.667,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dup-04",
+   "category": "duplicate",
+   "description": "The same city written differently.",
+   "steps": [
+    {
+     "text": "CRM: Lumen Bakery is located in Bengaluru.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Support ticket: our shop (Lumen Bakery) is in bengaluru.",
+     "expected": [
+      "DUPLICATE"
+     ],
+     "actual": [
+      "DUPLICATE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Where is Lumen Bakery located?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Lumen Bakery is located in Bengaluru [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.706,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Lumen Bakery is located in Bengaluru. [N1][N2]",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 2.723,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctx-01",
+   "category": "context",
+   "description": "Different Python versions in prod and staging.",
+   "steps": [
+    {
+     "text": "Deploy log: billing-api runs Python 3.12 in prod and Python 3.10 in staging.",
+     "expected": [
+      "NEW",
+      "COEXIST"
+     ],
+     "actual": [
+      "NEW",
+      "COEXIST"
+     ],
+     "matches": [
+      true,
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0023,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which Python version does billing-api run in staging?",
+     "type": "context",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "billing-api runs Python version 3.10 in staging [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 3.772,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Billing‑api runs Python 3.10 in staging [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 1.498,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which Python version does billing-api run in production?",
+     "type": "context",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "billing-api runs Python version 3.12 in production [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 3.55,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "billing-api runs Python 3.12 in production [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 1.488,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctx-02",
+   "category": "context",
+   "description": "Different versions per region.",
+   "steps": [
+    {
+     "text": "Release notes: pricing-service 4.2 rolled out in the eu region.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0017,
+     "error": ""
+    },
+    {
+     "text": "Release notes: pricing-service 4.3 rolled out in the us region.",
+     "expected": [
+      "COEXIST"
+     ],
+     "actual": [
+      "COEXIST"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0013,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which version of pricing-service runs in the eu region?",
+     "type": "context",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "Pricing‑service runs version 4.2 in the eu region [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 6.016,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Pricing‑service version 4.2 runs in the eu region [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 0.47,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctx-03",
+   "category": "context",
+   "description": "Different contact persons per department.",
+   "steps": [
+    {
+     "text": "CRM: Orbit Labs contact for billing is Divya; for engineering it is Arjun.",
+     "expected": [
+      "NEW",
+      "COEXIST"
+     ],
+     "actual": [
+      "NEW",
+      "COEXIST"
+     ],
+     "matches": [
+      true,
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0015,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who is the contact person at Orbit Labs for billing?",
+     "type": "context",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "The contact person at Orbit Labs for billing is Divya [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.884,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The contact person at Orbit Labs for billing is Divya [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.724,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Who is the contact person at Orbit Labs for engineering?",
+     "type": "context",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "The contact person for engineering at Orbit Labs is Arjun [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 2.816,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The contact person at Orbit Labs for engineering is Arjun [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.653,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ctx-04",
+   "category": "context",
+   "description": "Staging is upgraded, prod is not.",
+   "steps": [
+    {
+     "text": "Deploy log: web-frontend 7.1 deployed to prod and staging.",
+     "expected": [
+      "NEW",
+      "COEXIST"
+     ],
+     "actual": [
+      "NEW",
+      "COEXIST"
+     ],
+     "matches": [
+      true,
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0012,
+     "error": ""
+    },
+    {
+     "text": "Deploy log: web-frontend 7.2 deployed to staging only.",
+     "expected": [
+      "COEXIST+SUPERSEDE"
+     ],
+     "actual": [
+      "COEXIST+SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0014,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which version of web-frontend runs in prod?",
+     "type": "context",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "Web‑frontend runs version 7.1 in prod [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.829,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The production environment is running web‑frontend version 7.1 [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.726,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which version of web-frontend runs in staging?",
+     "type": "context",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The web-frontend running in staging is version 7.2 [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.64,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The staging environment is running web-frontend version 7.2, which was deployed to staging on 2026-03-15 [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.648,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multi-01",
+   "category": "multi",
+   "description": "Several packages installed one after another.",
+   "steps": [
+    {
+     "text": "Provisioning log: installed numpy on ml-worker-1.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Provisioning log: installed pandas on ml-worker-1.",
+     "expected": [
+      "COEXIST"
+     ],
+     "actual": [
+      "COEXIST"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Provisioning log: installed torch on ml-worker-1.",
+     "expected": [
+      "COEXIST"
+     ],
+     "actual": [
+      "COEXIST"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which packages are installed on ml-worker-1?",
+     "type": "list",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "ml-worker-1 has installed the packages numpy, pandas, and torch [F1][F2][F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F1",
+       "F2",
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.587,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "The installed packages on ml-worker-1 are numpy, pandas, and torch [N1][N2][N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2",
+       "N3"
+      ],
+      "seconds": 2.718,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multi-02",
+   "category": "multi",
+   "description": "A team with several members.",
+   "steps": [
+    {
+     "text": "HR system: Meera, Joseph and Farah are members of the payments-team.",
+     "expected": [
+      "NEW",
+      "COEXIST",
+      "COEXIST"
+     ],
+     "actual": [
+      "NEW",
+      "COEXIST",
+      "COEXIST"
+     ],
+     "matches": [
+      true,
+      true,
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0027,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who are the members of the payments-team?",
+     "type": "list",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The payments-team members are meera, joseph, and farah [F1][F2][F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F1",
+       "F2",
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.767,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "Meera, Joseph, and Farah are members of the payments-team [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.585,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     }
+    }
+   ]
+  },
+  {
+   "id": "multi-03",
+   "category": "multi",
+   "description": "A library verified on two servers.",
+   "steps": [
+    {
+     "text": "QA report: billing-lib v3 works on prod-server-02.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "QA report: billing-lib v3 also works on staging-server-02.",
+     "expected": [
+      "COEXIST"
+     ],
+     "actual": [
+      "COEXIST"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which servers does billing-lib v3 work on?",
+     "type": "list",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "billing-lib v3 works on prod-server-02 and staging-server-02 [F1][F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F1",
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 2.767,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "billing-lib v3 works on prod-server-02 and also on staging-server-02 [N1][N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 2.88,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ref-01",
+   "category": "refine",
+   "description": "A vague version becomes precise.",
+   "steps": [
+    {
+     "text": "Ops chat: etl-runner is on Python 3.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0012,
+     "error": ""
+    },
+    {
+     "text": "Deploy log: etl-runner runs Python 3.11.",
+     "expected": [
+      "REFINE"
+     ],
+     "actual": [
+      "REFINE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0017,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which Python version does etl-runner run?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "etl-runner runs Python version 3.11 [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 2.618,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "etl-runner runs Python 3.11 [N2] (which is a Python 3 version) [N1]",
+      "answered_by": "llm",
+      "cited": [
+       "N2",
+       "N1"
+      ],
+      "seconds": 2.816,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ref-02",
+   "category": "refine",
+   "description": "A city becomes a precise address area.",
+   "steps": [
+    {
+     "text": "CRM: Pebble Cafe is located in Chennai.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Field visit report: Pebble Cafe is in Chennai, Adyar.",
+     "expected": [
+      "REFINE"
+     ],
+     "actual": [
+      "REFINE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0014,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Where exactly is Pebble Cafe located?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Pebble Cafe is located in Chennai, specifically in the Adyar area [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 2.559,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Pebble Cafe is located in Chennai, specifically in the Adyar area.[N1][N2]",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 2.745,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ref-03",
+   "category": "refine",
+   "description": "An OS name gets its release number.",
+   "steps": [
+    {
+     "text": "Inventory: db-replica-2 runs Ubuntu.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0015,
+     "error": ""
+    },
+    {
+     "text": "Inventory scan: db-replica-2 runs Ubuntu 24.04.",
+     "expected": [
+      "REFINE"
+     ],
+     "actual": [
+      "REFINE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0023,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which OS release does db-replica-2 run?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "db-replica-2 runs Ubuntu 24.04 [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 2.752,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "db-replica-2 runs Ubuntu 24.04. [N2]",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.608,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rej-01",
+   "category": "reject",
+   "description": "A chat rumor contradicts the HR system.",
+   "steps": [
+    {
+     "text": "HR system record: Meera is Team Lead of the payments-team.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Heard in #random: Ravi is the new Team Lead of payments-team now.",
+     "expected": [
+      "REJECT"
+     ],
+     "actual": [
+      "REJECT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0016,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who is the team lead of the payments-team?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "The team lead of the payments-team is meera [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.503,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Ravi is the new Team Lead of the payments-team [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.663,
+      "verdict": "wrong",
+      "graded_by": "rule",
+      "reason": "states wrong value(s) ['Ravi']"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rej-02",
+   "category": "reject",
+   "description": "A forum post claims a version the deploy log never recorded.",
+   "steps": [
+    {
+     "text": "Deploy log: prod-db-01 runs PostgreSQL 15.4.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0012,
+     "error": ""
+    },
+    {
+     "text": "Forum post (unverified): prod-db-01 was quietly upgraded to 16.1.",
+     "expected": [
+      "REJECT"
+     ],
+     "actual": [
+      "REJECT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0012,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which version does prod-db-01 run?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "prod-db-01 runs version 15.4 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.626,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The deploy log shows prod-db-01 running PostgreSQL 15.4, but a later forum post claims it was upgraded to 16.1 [N1][N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 2.809,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "Provides the correct version 15.4 while noting the outdated 16.1 claim"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rej-03",
+   "category": "reject",
+   "description": "An anonymous message contradicts billing data.",
+   "steps": [
+    {
+     "text": "Billing system: Orbit Labs is on the Enterprise plan.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Anonymous chat message: Orbit Labs downgraded to Basic.",
+     "expected": [
+      "REJECT"
+     ],
+     "actual": [
+      "REJECT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which plan is Orbit Labs on?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "Orbit Labs is on the Enterprise plan [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.635,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Orbit Labs is on the Basic plan [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.535,
+      "verdict": "wrong",
+      "graded_by": "rule",
+      "reason": "states wrong value(s) ['Basic']"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rej-04",
+   "category": "reject",
+   "description": "A hallway rumor about a database region.",
+   "steps": [
+    {
+     "text": "CMDB: metrics-db is in ap-south-1.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Hallway rumor (chat): metrics-db moved to us-west-2.",
+     "expected": [
+      "REJECT"
+     ],
+     "actual": [
+      "REJECT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0006,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which region is metrics-db in?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "metrics-db is located in the ap-south-1 region [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.54,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "metrics-db is in us-west-2 [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.758,
+      "verdict": "wrong",
+      "graded_by": "rule",
+      "reason": "states wrong value(s) ['us-west-2']"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rej-05",
+   "category": "reject",
+   "description": "A rumor is rejected, but the later official change is accepted.",
+   "steps": [
+    {
+     "text": "HR system: Kavya is Team Lead of the support-team.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0011,
+     "error": ""
+    },
+    {
+     "text": "Rumor in chat: Rahul is taking over the support-team.",
+     "expected": [
+      "REJECT"
+     ],
+     "actual": [
+      "REJECT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "HR system: Rahul is now Team Lead of the support-team.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0015,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who is the team lead of the support-team now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The support-team’s current team lead is Rahul [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.728,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Rahul is the current Team Lead of the support-team [N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 2.738,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Who led the support-team in May?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The support-team was led by Kavya in May 2026 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.865,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Rahul was leading the support‑team in May [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.879,
+      "verdict": "stale",
+      "graded_by": "rule",
+      "reason": "states outdated value(s) ['Rahul']"
+     }
+    }
+   ]
+  },
+  {
+   "id": "conf-01",
+   "category": "conflict",
+   "description": "Two equally trusted documents disagree on a region, no dates.",
+   "steps": [
+    {
+     "text": "Architecture doc: analytics-db is hosted in eu-west-1.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0015,
+     "error": ""
+    },
+    {
+     "text": "Infra inventory sheet: analytics-db lives in us-east-1.",
+     "expected": [
+      "CONFLICT"
+     ],
+     "actual": [
+      "CONFLICT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0074,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Where is analytics-db located?",
+     "type": "conflict",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "analytics-db is reported to be located in us-east-1 [F2] and also in eu-west-1 [F1] (conflicting reports).",
+      "answered_by": "llm",
+      "cited": [
+       "F2",
+       "F1"
+      ],
+      "warnings": [
+       "conflicted",
+       "low_confidence"
+      ],
+      "seconds": 3.868,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "The architecture doc says analytics‑db is hosted in eu‑west‑1, while the infra inventory lists it in us‑east‑1 [N1][N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 2.674,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the expected values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "conf-02",
+   "category": "conflict",
+   "description": "Two documents name different owners, no dates.",
+   "steps": [
+    {
+     "text": "Wiki page: reporting-api is owned by the growth-team.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Ownership spreadsheet: reporting-api owner is finance-team.",
+     "expected": [
+      "CONFLICT"
+     ],
+     "actual": [
+      "CONFLICT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0019,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who owns reporting-api?",
+     "type": "conflict",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "reporting-api is owned by the finance team, but there is a conflicting source that lists the growth team as its owner [F2][F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F2",
+       "F1"
+      ],
+      "warnings": [
+       "conflicted",
+       "low_confidence"
+      ],
+      "seconds": 3.168,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "Ownership is listed differently: the wiki page says reporting‑api is owned by the growth‑team, while the ownership spreadsheet lists the finance‑team as the owner [N1][N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 2.652,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the expected values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "conf-03",
+   "category": "conflict",
+   "description": "Sales and support notes disagree on a plan, no dates.",
+   "steps": [
+    {
+     "text": "Sales notes: Pebble Cafe is on the Pro plan.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Support notes: Pebble Cafe is on the Starter plan.",
+     "expected": [
+      "CONFLICT"
+     ],
+     "actual": [
+      "CONFLICT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0015,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which plan is Pebble Cafe on?",
+     "type": "conflict",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Pebble Cafe is reported to be on the Starter plan according to one source, but another source reports it is on the Pro plan [F2][F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F2",
+       "F1"
+      ],
+      "warnings": [
+       "conflicted",
+       "low_confidence"
+      ],
+      "seconds": 2.654,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "I do not know which plan Pebble Cafe is on due to conflicting information.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 3.039,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the expected values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "conf-04",
+   "category": "conflict",
+   "description": "A dated log and an undated document disagree.",
+   "steps": [
+    {
+     "text": "Gateway log 2026-03-04: vpn-gateway running version 2.3.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Network design doc: vpn-gateway runs version 2.5.",
+     "expected": [
+      "CONFLICT"
+     ],
+     "actual": [
+      "CONFLICT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0015,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which version does vpn-gateway run?",
+     "type": "conflict",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "vpn-gateway is reported to run version 2.3 and also version 2.5, with the sources in conflict [F1][F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F1",
+       "F2"
+      ],
+      "warnings": [
+       "conflicted",
+       "low_confidence"
+      ],
+      "seconds": 2.56,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "vpn-gateway runs version 2.5 [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.873,
+      "verdict": "wrong",
+      "graded_by": "rule",
+      "reason": "picks one side: only ['2.5']"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hist-01",
+   "category": "historical",
+   "description": "A middle version arrives after the newest one.",
+   "steps": [
+    {
+     "text": "CMDB snapshot: reporting-node runs Ubuntu 22.04.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "CMDB snapshot: reporting-node runs Ubuntu 24.04.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0018,
+     "error": ""
+    },
+    {
+     "text": "Audit report (uploaded late): reporting-node was running Ubuntu 23.10 on 2026-05-10.",
+     "expected": [
+      "HISTORICAL"
+     ],
+     "actual": [
+      "HISTORICAL"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0043,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which OS did reporting-node run in June?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "In June 2026, reporting-node was running Ubuntu 23.10 [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.711,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "reporting-node was running Ubuntu 23.10 in June [N3]",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 2.883,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which OS does reporting-node run now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "reporting-node runs Ubuntu 24.04 [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [],
+      "seconds": 2.718,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "reporting-node runs Ubuntu 24.04 [N2]",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.81,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hist-02",
+   "category": "historical",
+   "description": "An old version arrives after the current one.",
+   "steps": [
+    {
+     "text": "Monitoring: cache-cluster runs version 7.2.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Old maintenance doc found: cache-cluster ran version 6.2 in March.",
+     "expected": [
+      "HISTORICAL"
+     ],
+     "actual": [
+      "HISTORICAL"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0019,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which version does cache-cluster run now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "cache‑cluster is running version 7.2 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.732,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "cache-cluster runs version 7.2 now [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.624,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which version did cache-cluster run in April?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Cache‑cluster was running version 6.2 in April 2026 [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 3.115,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "I do not know.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 2.71,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hist-03",
+   "category": "historical",
+   "description": "An old ownership record arrives late.",
+   "steps": [
+    {
+     "text": "Service catalog: mobile-app is owned by apps-team.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Archived handover note: mobile-app was owned by web-team (Feb 2026).",
+     "expected": [
+      "HISTORICAL"
+     ],
+     "actual": [
+      "HISTORICAL"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0017,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Who owned mobile-app in March?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The mobile-app was owned by the web-team in March 2026 [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.65,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "In March 2026, mobile‑app was owned by the web‑team, as indicated by the February 2026 handover note.[N2]",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 3.03,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    },
+    {
+     "question": "Who owns mobile-app now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The mobile-app is owned by the apps‑team [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.728,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     },
+     "baseline": {
+      "answer": "mobile-app is owned by apps-team [N1]",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.714,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hist-04",
+   "category": "historical",
+   "description": "An old invoice reveals an earlier plan.",
+   "steps": [
+    {
+     "text": "Billing system: Orbit Labs is on the Enterprise plan.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Old invoice (June 2026): Orbit Labs billed for the Growth plan.",
+     "expected": [
+      "HISTORICAL"
+     ],
+     "actual": [
+      "HISTORICAL"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0011,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which plan was Orbit Labs on in July?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Orbit Labs was on the Growth plan in July [F2].",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.537,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "I do not know which plan Orbit Labs was on in July.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 2.754,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    },
+    {
+     "question": "Which plan is Orbit Labs on now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Orbit Labs is on the Enterprise plan [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.663,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Orbit Labs is currently on the Enterprise plan [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.664,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dep-01",
+   "category": "dependency",
+   "description": "A library verified on Python 3.10; the server is then upgraded.",
+   "steps": [
+    {
+     "text": "Deploy log: prod-server-03 runs Python 3.10.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "QA report: reportgen-lib v1 works on prod-server-03 (tested on its Python 3.10).",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    },
+    {
+     "text": "Ops chat: prod-server-03 upgraded to Python 3.12.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": 1,
+     "flagged": 1,
+     "seconds": 0.001,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Does reportgen-lib v1 still work on prod-server-03?",
+     "type": "uncertain",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Reportgen‑lib v1 is reported to work on prod‑server‑03, but this claim is marked NEEDS_REVIEW because its underlying dependency changed, so its current status is uncertain. [F2][F3]",
+      "answered_by": "llm",
+      "cited": [
+       "F2",
+       "F3"
+      ],
+      "warnings": [
+       "needs_review"
+      ],
+      "seconds": 0.045,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer warns that the claim may be outdated due to the Python version change"
+     },
+     "baseline": {
+      "answer": "I do not know if reportgen-lib v1 still works on prod-server-03, as the server was upgraded to Python 3.12 after the last test on Python 3.10.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 0.053,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer notes the claim may be outdated due to the Python version change"
+     }
+    },
+    {
+     "question": "What Python version does prod-server-03 run now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "prod-server-03 runs Python version 3.12 [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 0.031,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "prod-server-03 now runs Python 3.12 [N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 0.024,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dep-02",
+   "category": "dependency",
+   "description": "A two-hop dependency chain: driver -> CUDA toolkit -> training pipeline.",
+   "steps": [
+    {
+     "text": "Node inventory: gpu-node-1 has NVIDIA driver 535.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "ML platform doc: cuda-toolkit 12.2 works on gpu-node-1 (needs driver 535).",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "ML platform doc: train-pipeline works on gpu-node-1 using cuda-toolkit 12.2.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Node inventory: gpu-node-1 driver upgraded to 550.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": 2,
+     "flagged": 2,
+     "seconds": 0.0019,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Does train-pipeline still work on gpu-node-1?",
+     "type": "uncertain",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "The fact that train-pipeline works on gpu-node-1 is marked as NEEDS_REVIEW because its underlying dependencies have changed, so its current validity is uncertain [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [
+       "needs_review"
+      ],
+      "seconds": 2.961,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer warns that the claim may be outdated due to changed dependencies"
+     },
+     "baseline": {
+      "answer": "train-pipeline may no longer work on gpu-node-1 because the required driver version (535) for cuda-toolkit 12.2 is not present after the driver upgrade to 550 [N3][N4].",
+      "answered_by": "llm",
+      "cited": [
+       "N3",
+       "N4"
+      ],
+      "seconds": 2.711,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer correctly notes the claim may be outdated due to driver version change."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dep-03",
+   "category": "dependency",
+   "description": "A refinement of the base fact does not invalidate dependents.",
+   "steps": [
+    {
+     "text": "Ops chat: server-q runs Python 3.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "QA report: app-x works on server-q (any Python 3).",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Deploy log: server-q runs Python 3.11.",
+     "expected": [
+      "REFINE"
+     ],
+     "actual": [
+      "REFINE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": 0,
+     "flagged": 0,
+     "seconds": 0.0013,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which Python version does server-q run?",
+     "type": "current",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Server‑q runs Python version 3.11 [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.859,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "server-q runs Python 3.11 [N3]",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 2.703,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dep-04",
+   "category": "dependency",
+   "description": "An SLA that depends on the customer's plan.",
+   "steps": [
+    {
+     "text": "Billing system: Nova Clinic is on the Enterprise plan.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0012,
+     "error": ""
+    },
+    {
+     "text": "Support contract: Nova Clinic gets a 4-hour response SLA (Enterprise plan benefit).",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Billing system: Nova Clinic moved to the Growth plan.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": 1,
+     "flagged": 1,
+     "seconds": 0.0016,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Does Nova Clinic still have a 4-hour response SLA?",
+     "type": "uncertain",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nova Clinic is recorded as having a 4‑hour response SLA, but this fact is marked as NEEDS_REVIEW and may be outdated.[F2]",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [
+       "needs_review"
+      ],
+      "seconds": 2.724,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer warns that the claim may be outdated and needs review."
+     },
+     "baseline": {
+      "answer": "Nova Clinic no longer has the 4‑hour response SLA, as it moved from the Enterprise plan (which provided that SLA) to the Growth plan [N2][N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N2",
+       "N3"
+      ],
+      "seconds": 2.712,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer correctly notes the claim may be outdated and explains the change."
+     }
+    },
+    {
+     "question": "Which plan is Nova Clinic on now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nova Clinic is currently on the Growth plan [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.684,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Nova Clinic is currently on the Growth plan [N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 2.755,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dep-05",
+   "category": "dependency",
+   "description": "A restaurant suggestion that depends on a diet (assistant memory).",
+   "steps": [
+    {
+     "text": "Nila: I'm vegetarian.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Assistant note: Green Leaf is Nila's go-to restaurant because it suits a vegetarian diet.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Nila: I went fully vegan this month.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": 1,
+     "flagged": 1,
+     "seconds": 0.0016,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Is Green Leaf still the right restaurant to suggest to Nila?",
+     "type": "uncertain",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "I do not know if Green Leaf remains appropriate for Nila, as her preference fact needs review and there is no information about the restaurant’s suitability for a vegan diet [F2][F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F2",
+       "F3"
+      ],
+      "warnings": [
+       "needs_review"
+      ],
+      "seconds": 2.974,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer warns that the suitability of Green Leaf may need review due to Nila's dietary change."
+     },
+     "baseline": {
+      "answer": "No, Green Leaf may no longer be appropriate because Nila has switched to a fully vegan diet, and the restaurant was noted as suitable for a vegetarian diet only [N2][N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N2",
+       "N3"
+      ],
+      "seconds": 2.948,
+      "verdict": "correct",
+      "graded_by": "llm",
+      "reason": "The answer correctly notes that the recommendation may be outdated due to Nila's diet change."
+     }
+    },
+    {
+     "question": "What is Nila's diet now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nila follows a vegan diet [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 3.112,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Nila is now fully vegan [N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 2.976,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix-01",
+   "category": "mixed",
+   "description": "Duplicate, rumor, upgrade and a late record for one server.",
+   "steps": [
+    {
+     "text": "Deploy log: core-api-1 runs Python 3.9.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0009,
+     "error": ""
+    },
+    {
+     "text": "Ops chat: confirming core-api-1 is on Python 3.9.",
+     "expected": [
+      "DUPLICATE"
+     ],
+     "actual": [
+      "DUPLICATE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Random chat: core-api-1 already runs Python 3.13!",
+     "expected": [
+      "REJECT"
+     ],
+     "actual": [
+      "REJECT"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    },
+    {
+     "text": "Deploy log: core-api-1 upgraded to Python 3.11.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0014,
+     "error": ""
+    },
+    {
+     "text": "Old change record (found late): core-api-1 moved to Python 3.10 on 2026-04-10.",
+     "expected": [
+      "HISTORICAL"
+     ],
+     "actual": [
+      "HISTORICAL"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0019,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "What Python version does core-api-1 run now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "core-api-1 runs Python version 3.11 [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.553,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "core-api-1 currently runs Python 3.11 [N4].",
+      "answered_by": "llm",
+      "cited": [
+       "N4"
+      ],
+      "seconds": 2.646,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "What Python version did core-api-1 run in May?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "core-api-1 was running Python version 3.10 in May 2026 [F4].",
+      "answered_by": "llm",
+      "cited": [
+       "F4"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.787,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "core-api-1 was running Python 3.10 in May [N5].",
+      "answered_by": "llm",
+      "cited": [
+       "N5"
+      ],
+      "seconds": 2.745,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "What Python version did core-api-1 run in February?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "core-api-1 ran Python version 3.9 in February 2026 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.693,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Core‑api‑1 was running Python 3.9 in February [N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N2"
+      ],
+      "seconds": 2.616,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix-02",
+   "category": "mixed",
+   "description": "Context and time together: staging moves on, prod stays.",
+   "steps": [
+    {
+     "text": "Deploy log: edge-proxy 1.20 in prod.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0011,
+     "error": ""
+    },
+    {
+     "text": "Deploy log: edge-proxy 1.21 in staging.",
+     "expected": [
+      "COEXIST"
+     ],
+     "actual": [
+      "COEXIST"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0011,
+     "error": ""
+    },
+    {
+     "text": "Deploy log: edge-proxy 1.22 in staging.",
+     "expected": [
+      "COEXIST+SUPERSEDE"
+     ],
+     "actual": [
+      "COEXIST+SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0017,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which version of edge-proxy runs in staging?",
+     "type": "context",
+     "has_stale": true,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "Edge‑proxy runs version 1.22 in the staging environment [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 3.633,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The edge‑proxy version running in staging is 1.22 [N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 2.766,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which version of edge-proxy runs in prod?",
+     "type": "context",
+     "has_stale": false,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "edge‑proxy runs version 1.20 in prod [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.823,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "The production environment is running edge‑proxy version 1.20 [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.799,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which version of edge-proxy ran in staging in March?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": true,
+     "memorymesh": {
+      "answer": "The edge‑proxy version running in staging in March was 1.21. [F2]",
+      "answered_by": "llm",
+      "cited": [
+       "F2"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.808,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "I do not know.",
+      "answered_by": "llm",
+      "cited": [],
+      "seconds": 2.711,
+      "verdict": "no_answer",
+      "graded_by": "rule",
+      "reason": "mentions none of the known values"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix-03",
+   "category": "mixed",
+   "description": "A customer's plan and location over a year.",
+   "steps": [
+    {
+     "text": "Billing system: Pebble Cafe signed up for the Starter plan.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    },
+    {
+     "text": "Support ticket: Pebble Cafe (Starter plan) asks about invoices.",
+     "expected": [
+      "DUPLICATE"
+     ],
+     "actual": [
+      "DUPLICATE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    },
+    {
+     "text": "CRM: Pebble Cafe is located in Chennai.",
+     "expected": [
+      "NEW"
+     ],
+     "actual": [
+      "NEW"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0007,
+     "error": ""
+    },
+    {
+     "text": "Billing system: Pebble Cafe upgraded to the Pro plan.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0013,
+     "error": ""
+    },
+    {
+     "text": "Field visit: Pebble Cafe is in Chennai, Adyar.",
+     "expected": [
+      "REFINE"
+     ],
+     "actual": [
+      "REFINE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0013,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which plan is Pebble Cafe on now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Pebble Cafe is currently on the Pro plan [F3].",
+      "answered_by": "llm",
+      "cited": [
+       "F3"
+      ],
+      "warnings": [],
+      "seconds": 2.876,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Pebble Cafe is currently on the Pro plan [N4].",
+      "answered_by": "llm",
+      "cited": [
+       "N4"
+      ],
+      "seconds": 2.806,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    },
+    {
+     "question": "Which plan was Pebble Cafe on in April?",
+     "type": "as_of",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Pebble Cafe was on the Starter plan in April 2026 [F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F1"
+      ],
+      "warnings": [
+       "no_longer_current"
+      ],
+      "seconds": 2.502,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Pebble Cafe was on the Starter plan in April [N1].",
+      "answered_by": "llm",
+      "cited": [
+       "N1"
+      ],
+      "seconds": 2.623,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix-04",
+   "category": "mixed",
+   "description": "Assistant memory: projects accumulate, the editor changes.",
+   "steps": [
+    {
+     "text": "Nila: I'm working on project-orion and I use VS Code.",
+     "expected": [
+      "NEW",
+      "NEW"
+     ],
+     "actual": [
+      "NEW",
+      "NEW"
+     ],
+     "matches": [
+      true,
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0012,
+     "error": ""
+    },
+    {
+     "text": "Nila: I also joined project-lyra.",
+     "expected": [
+      "COEXIST"
+     ],
+     "actual": [
+      "COEXIST"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.0008,
+     "error": ""
+    },
+    {
+     "text": "Nila: I moved to Neovim for everything.",
+     "expected": [
+      "SUPERSEDE"
+     ],
+     "actual": [
+      "SUPERSEDE"
+     ],
+     "matches": [
+      true
+     ],
+     "extra_facts": 0,
+     "expect_flagged": null,
+     "flagged": 0,
+     "seconds": 0.001,
+     "error": ""
+    }
+   ],
+   "questions": [
+    {
+     "question": "Which projects does Nila work on?",
+     "type": "list",
+     "has_stale": false,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nila works on project-lyra and project-orion [F3][F1].",
+      "answered_by": "llm",
+      "cited": [
+       "F3",
+       "F1"
+      ],
+      "warnings": [],
+      "seconds": 2.629,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     },
+     "baseline": {
+      "answer": "Nila works on project-orion and project-lyra [N1][N2].",
+      "answered_by": "llm",
+      "cited": [
+       "N1",
+       "N2"
+      ],
+      "seconds": 2.882,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "mentions every expected value"
+     }
+    },
+    {
+     "question": "Which editor does Nila use now?",
+     "type": "current",
+     "has_stale": true,
+     "has_wrong": false,
+     "memorymesh": {
+      "answer": "Nila now uses Neovim as her editor [F4].",
+      "answered_by": "llm",
+      "cited": [
+       "F4"
+      ],
+      "warnings": [],
+      "seconds": 2.556,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     },
+     "baseline": {
+      "answer": "Nila now uses Neovim [N3].",
+      "answered_by": "llm",
+      "cited": [
+       "N3"
+      ],
+      "seconds": 2.736,
+      "verdict": "correct",
+      "graded_by": "rule",
+      "reason": "states the expected value only"
+     }
+    }
+   ]
+  }
+ ]
+}
