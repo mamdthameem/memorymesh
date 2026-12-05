@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from app.config import THRESHOLDS, Thresholds
 from app.embeddings import Embedder, cosine
 from app.llm import LLMClient, LLMError
+from app.retrieval import split_citation_groups
 from app.store.base import MemoryStore
 
 BASELINE_SYSTEM_PROMPT = """\
@@ -65,7 +67,8 @@ class NaiveRAG:
             out.append(Chunk(id=f"N{len(out) + 1}", source_id=source.id, text=text))
         return out
 
-    def query(self, question: str) -> BaselineResult:
+    def query(self, question: str, today: datetime | None = None) -> BaselineResult:
+        """`today` tells the LLM the current date, as MemoryMesh's answer prompt does."""
         chunks = self.chunks()
         if not chunks:
             return BaselineResult("I have no notes that answer this.", "none")
@@ -78,13 +81,14 @@ class NaiveRAG:
         if self.llm is not None:
             try:
                 notes = "\n".join(f"[{c.id}] {c.text}" for c in top)
+                date = f"Today: {today.date().isoformat()}\n" if today else ""
                 data = self.llm.complete_json(
-                    BASELINE_SYSTEM_PROMPT, f"Question: {question}\n\nNotes:\n{notes}", 600
+                    BASELINE_SYSTEM_PROMPT, f"{date}Question: {question}\n\nNotes:\n{notes}", 600
                 )
                 if not isinstance(data, dict) or not isinstance(data.get("answer"), str):
                     raise LLMError("answer JSON is missing the 'answer' text")
                 known = {c.id for c in top}
-                result.answer = data["answer"].strip()
+                result.answer = split_citation_groups(data["answer"], "N").strip()
                 result.cited = [c for c in re.findall(r"\[(N\d+)\]", result.answer) if c in known]
                 result.answered_by = "llm"
             except LLMError as exc:

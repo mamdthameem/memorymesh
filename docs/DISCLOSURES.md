@@ -66,6 +66,11 @@ no company data.
 | Name | Origin | Purpose | Added |
 |---|---|---|---|
 | Demo scenarios (`demo/scenarios/*.json`) | Written for this project; fictional servers, teams and people | The six demo cases of the live demo and their tests | Dec 4, 2026 |
+| Eval cases (`eval/scenarios.jsonl`, 44 cases) | Hand-written for this project (drafted with Claude Code's help, reviewed by Thameem); fictional servers, shops, clinics and people | Measures MemoryMesh against the naive-RAG baseline (`eval/run_eval.py`) | Dec 5, 2026 |
+
+The eval answers are graded by rules first; only answers that mention both a right and an outdated
+value, and the "uncertain" questions, are graded by the same Groq model (`openai/gpt-oss-120b`).
+Every verdict in `eval/results/*.json` records whether a rule or the LLM graded it.
 
 ---
 

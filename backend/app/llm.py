@@ -41,6 +41,8 @@ class LLMStats:
     cache_hits: int = 0
     errors: int = 0
     seconds: float = 0.0  # time spent waiting for the network
+    prompt_tokens: int = 0  # as reported by the API (cache hits cost nothing)
+    completion_tokens: int = 0  # includes the model's hidden reasoning tokens
 
 
 class GroqClient:
@@ -53,6 +55,7 @@ class GroqClient:
         timeout: float = 20.0,
         cache_dir: Path | None = None,
         max_retries: int = 1,
+        max_wait: float = 5.0,  # longest pause before a retry (the eval runner allows more)
         reasoning_effort: str = "low",
         transport: httpx.BaseTransport | None = None,  # tests inject a fake network here
         sleep=time.sleep,
@@ -63,6 +66,7 @@ class GroqClient:
         self.timeout = timeout
         self.cache_dir = cache_dir
         self.max_retries = max_retries
+        self.max_wait = max_wait
         self.reasoning_effort = reasoning_effort
         self.stats = LLMStats()
         self._sleep = sleep
@@ -136,19 +140,27 @@ class GroqClient:
             finally:
                 self.stats.seconds += time.perf_counter() - started
 
-            # Rate limit or server hiccup: wait briefly (at most 5 s) and try again
+            # Rate limit or server hiccup: wait as long as the server asks and retry. If it asks
+            # for longer than max_wait (e.g. a daily quota is used up), fail now: callers have a
+            # fallback, and sleeping briefly would only hit the same limit again.
             retryable = response.status_code == 429 or response.status_code >= 500
-            if retryable and attempt < self.max_retries:
-                self._sleep(min(_retry_after(response), 5.0))
+            wait = _retry_after(response)
+            if retryable and attempt < self.max_retries and wait <= self.max_wait:
+                self._sleep(wait)
                 continue
             if response.status_code != 200:
                 self.stats.errors += 1
                 raise LLMError(f"HTTP {response.status_code}: {response.text[:200]}")
             try:
-                return response.json()["choices"][0]["message"]["content"] or ""
+                data = response.json()
+                content = data["choices"][0]["message"]["content"] or ""
             except (ValueError, KeyError, IndexError, TypeError) as exc:
                 self.stats.errors += 1
                 raise LLMError("unexpected response format") from exc
+            usage = data.get("usage") or {}
+            self.stats.prompt_tokens += int(usage.get("prompt_tokens") or 0)
+            self.stats.completion_tokens += int(usage.get("completion_tokens") or 0)
+            return content
         raise LLMError("unreachable")  # the loop always returns or raises
 
     # ------------------------------------------------------------------ disk cache

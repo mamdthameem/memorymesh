@@ -1,0 +1,5 @@
+# Same lint rules as the backend; eval scripts import the backend package as `app`
+extend = "../backend/pyproject.toml"
+
+[lint.isort]
+known-first-party = ["app"]

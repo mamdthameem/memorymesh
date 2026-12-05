@@ -153,6 +153,14 @@ def parse_time(question: str, now: datetime) -> tuple[datetime | None, str]:
     return None, ""
 
 
+def split_citation_groups(text: str, prefix: str) -> str:
+    """'[F2, F3]' -> '[F2][F3]', so every cited id is checked (and clickable) on its own."""
+    group = rf"\[\s*({prefix}\d+(?:\s*[,;]\s*{prefix}\d+)+)\s*\]"
+    return re.sub(
+        group, lambda m: "".join(f"[{c}]" for c in re.split(r"\s*[,;]\s*", m.group(1))), text
+    )
+
+
 @dataclass
 class ParsedQuestion:
     question: str
@@ -428,9 +436,8 @@ class Retriever:
         if not isinstance(data, dict) or not isinstance(data.get("answer"), str):
             raise LLMError("answer JSON is missing the 'answer' text")
         known = {h.fact.short_id for h in hits}
-        answer = re.sub(
-            r"\[(F\d+)\]", lambda m: m.group(0) if m.group(1) in known else "", data["answer"]
-        )
+        answer = split_citation_groups(data["answer"], "F")
+        answer = re.sub(r"\[(F\d+)\]", lambda m: m.group(0) if m.group(1) in known else "", answer)
         answer = re.sub(r"\s{2,}", " ", answer).strip()
         if not answer:
             raise LLMError("empty answer")

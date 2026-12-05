@@ -5,7 +5,13 @@ from datetime import UTC, datetime
 from app.embeddings import LexicalEmbedder
 from app.llm import LLMError
 from app.models import Entity
-from app.retrieval import Retriever, find_context, find_entities, parse_time
+from app.retrieval import (
+    Retriever,
+    find_context,
+    find_entities,
+    parse_time,
+    split_citation_groups,
+)
 from tests.fakes import FakeLLM
 from tests.helpers import NOW, day, draft, source
 
@@ -77,6 +83,15 @@ def test_llm_answer_keeps_only_real_citations(mesh):
     assert "[F99]" not in result.answer and "[F2]" in result.answer
     system, user = llm.prompts[0]
     assert "ONLY" in system and "[F2]" in user and "[F1]" not in user  # F1 is not valid now
+
+
+def test_grouped_citations_are_split_and_checked_one_by_one(mesh):
+    assert split_citation_groups("x [F2, F3] y [F4;F5]", "F") == "x [F2][F3] y [F4][F5]"
+    assert split_citation_groups("see [N1,N2]", "N") == "see [N1][N2]"
+    _upgrade(mesh)
+    llm = FakeLLM({"answer": "It runs 3.12 [F2,F99].", "cited": []})
+    result = Retriever(mesh, LexicalEmbedder(), llm).query("Python on prod-server-01?")
+    assert result.answer == "It runs 3.12 [F2]." and result.cited == ["F2"]
 
 
 def test_llm_failure_falls_back_to_template(mesh):

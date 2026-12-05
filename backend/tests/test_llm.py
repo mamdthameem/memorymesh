@@ -76,6 +76,36 @@ def test_rate_limit_is_retried_once():
     assert client.stats.calls == 2
 
 
+def test_long_rate_limit_wait_fails_fast_instead_of_sleeping():
+    slept = []
+    client = GroqClient(
+        "test-key",
+        "openai/gpt-oss-120b",
+        transport=httpx.MockTransport(
+            lambda r: httpx.Response(429, headers={"retry-after": "600"})
+        ),
+        sleep=slept.append,
+        max_retries=3,
+        max_wait=60,
+    )
+    with pytest.raises(LLMError, match="HTTP 429"):
+        client.complete_json("s", "u")
+    assert slept == [] and client.stats.calls == 1
+
+
+def test_token_usage_is_counted():
+    reply = httpx.Response(
+        200,
+        json={
+            "choices": [{"message": {"content": '{"ok": 1}'}}],
+            "usage": {"prompt_tokens": 120, "completion_tokens": 30},
+        },
+    )
+    client = _client(lambda r: reply)
+    client.complete_json("s", "u")
+    assert (client.stats.prompt_tokens, client.stats.completion_tokens) == (120, 30)
+
+
 def test_timeout_raises_llm_error():
     def handler(request):
         raise httpx.ReadTimeout("slow", request=request)

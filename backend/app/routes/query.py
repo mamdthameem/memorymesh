@@ -66,7 +66,7 @@ def query(req: QueryRequest, mesh: MeshDep, embedder: EmbedderDep) -> dict[str, 
 
     if req.compare:
         started = perf_counter()
-        base = NaiveRAG(mesh.store, embedder, mesh.llm).query(req.question)
+        base = NaiveRAG(mesh.store, embedder, mesh.llm).query(req.question, mesh._clock())
         body["baseline"] = {
             "answer": base.answer,
             "answered_by": base.answered_by,
