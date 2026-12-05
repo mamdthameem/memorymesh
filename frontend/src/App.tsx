@@ -17,6 +17,7 @@ type Tab = "chat" | "ingest" | "conflicts" | "log";
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [apiError, setApiError] = useState("");
+  const [waking, setWaking] = useState(false); // the API is still starting up
   const [graph, setGraph] = useState<GraphResponse | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [openConflicts, setOpenConflicts] = useState(0);
@@ -28,15 +29,45 @@ export default function App() {
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
-    api
-      .health()
-      .then((h) => {
-        setHealth(h);
-        setApiError("");
-      })
-      .catch((e) => setApiError(e instanceof ApiError ? e.message : String(e)));
-    api.scenarios().then(setScenarios).catch(() => undefined);
-  }, []);
+    // Free hosting puts the API to sleep when it is idle, and waking it takes up to a minute.
+    // Say so instead of showing an empty page, keep retrying, and reload the panels once it is up.
+    let cancelled = false;
+    let slow = false;
+    const timer = setTimeout(() => {
+      slow = true;
+      setWaking(true);
+    }, 3000);
+    const connect = (attempt: number) => {
+      api
+        .health()
+        .then((h) => {
+          if (cancelled) return;
+          clearTimeout(timer);
+          setHealth(h);
+          setApiError("");
+          setWaking(false);
+          api.scenarios().then(setScenarios).catch(() => undefined);
+          if (slow) refresh(); // the graph may have failed or loaded empty while the API slept
+        })
+        .catch((e) => {
+          if (cancelled) return;
+          if (attempt < 24) {
+            slow = true;
+            setWaking(true);
+            setTimeout(() => connect(attempt + 1), 5000); // keep trying for about 2 minutes
+          } else {
+            clearTimeout(timer);
+            setWaking(false);
+            setApiError(e instanceof ApiError ? e.message : String(e));
+          }
+        });
+    };
+    connect(0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [refresh]);
 
   useEffect(() => {
     api.graph().then(setGraph).catch((e) => setApiError(String(e.message ?? e)));
@@ -62,10 +93,17 @@ export default function App() {
   return (
     <div className="flex h-screen flex-col bg-slate-100 text-slate-900">
       <Header health={health} scenarios={scenarios} onChanged={refresh} onLoaded={() => setAsOf(null)} />
-      {apiError && (
-        <div className="bg-rose-600 px-4 py-1.5 text-center text-xs text-white">
-          {apiError} (API: {API_URL})
+      {waking ? (
+        <div className="flex items-center justify-center gap-2 bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-900">
+          <Spinner />
+          Waking up the API. The free hosting tier sleeps when idle, so the first load can take up to a minute.
         </div>
+      ) : (
+        apiError && (
+          <div className="bg-rose-600 px-4 py-1.5 text-center text-xs text-white">
+            {apiError} (API: {API_URL})
+          </div>
+        )
       )}
       <main className="relative grid min-h-0 flex-1 grid-cols-[1fr_460px]">
         <section className="flex min-h-0 flex-col">

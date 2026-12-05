@@ -92,6 +92,9 @@ class Settings(BaseSettings):
     # auto = use the model if it loads, else the lexical fallback; or force "fastembed"/"lexical"
     embedding_backend: str = "auto"
     cors_origins: str = "http://localhost:5173"
+    # Optional regex for origins whose exact URL is not known in advance, e.g. the deployed UI
+    # and its preview deployments: ^https://memorymesh[a-z0-9-]*\.vercel\.app$
+    cors_origin_regex: str = ""
 
 
 @lru_cache

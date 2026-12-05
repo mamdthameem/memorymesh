@@ -1,0 +1,41 @@
+# Render Blueprint for the MemoryMesh API (https://render.com/docs/blueprint-spec).
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
+# Secrets are `sync: false`: Render asks for them in the dashboard; they are never stored in git.
+services:
+  - type: web
+    name: memorymesh-api
+    runtime: python
+    plan: free
+    # Same region as the Neo4j Aura instance (Asia): every ingest makes several DB round trips
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.9 # the version the test suite runs on
+      # --- secrets: filled in on the dashboard ---
+      - key: GROQ_API_KEY
+        sync: false
+      - key: NEO4J_URI
+        sync: false
+      - key: NEO4J_USERNAME
+        sync: false
+      - key: NEO4J_PASSWORD
+        sync: false
+      # --- plain settings ---
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: NEO4J_DATABASE
+        value: neo4j
+      - key: NEO4J_NAMESPACE
+        value: main # the namespace seeded with the demo scenarios
+      # The model (~87 MB) downloads on first start; measured ~260 MB RAM in use (512 MB limit)
+      - key: EMBEDDING_BACKEND
+        value: fastembed
+      - key: CORS_ORIGINS
+        value: http://localhost:5173
+      # The deployed UI (memorymesh*.vercel.app, incl. preview deployments)
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://memorymesh[a-z0-9-]*\.vercel\.app$

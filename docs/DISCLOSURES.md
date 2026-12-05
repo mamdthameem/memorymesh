@@ -57,6 +57,8 @@ commit that starts using it, with its license and purpose.
 | GitHub | Source hosting (public repo) | Dec 1, 2026 |
 | Neo4j Aura Free | Hosted graph database for the memory graph | Dec 2, 2026 |
 | Groq Cloud (free tier) | LLM inference API | Dec 2, 2026 |
+| Render (free web service, Singapore) | Hosts the FastAPI backend (`render.yaml`) | Dec 5, 2026 |
+| Vercel (Hobby) | Hosts the React UI (static build of `frontend/`) | Dec 5, 2026 |
 
 ## Datasets
 
@@ -76,7 +78,7 @@ Every verdict in `eval/results/*.json` records whether a rule or the LLM graded 
 
 ## Planned (not added yet: move each row up with a verified license when it is actually used)
 
-Gemini API (backup), Render, Vercel.
+Gemini API (backup; config fields exist but no client is implemented).
 
 Note: the plan said `sentence-transformers` for embeddings; we use the same model through
 fastembed/ONNX instead, because PyTorch does not fit a free 512 MB server.

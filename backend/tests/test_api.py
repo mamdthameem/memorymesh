@@ -138,3 +138,27 @@ def test_ingest_text_without_llm_is_a_clear_error(client):
         ).status_code
         == 422
     )
+
+
+def test_cors_allows_exact_origins_and_the_deploy_regex():
+    from app.config import Settings
+
+    settings = Settings(
+        _env_file=None,
+        cors_origins="http://localhost:5173",
+        cors_origin_regex=r"^https://memorymesh[a-z0-9-]*\.vercel\.app$",
+    )
+    app = create_app(
+        mesh=MemoryMesh(InMemoryStore()), embedder=LexicalEmbedder(), settings=settings
+    )
+    with TestClient(app) as c:
+
+        def allowed(origin: str) -> bool:
+            r = c.get("/health", headers={"Origin": origin})
+            return r.headers.get("access-control-allow-origin") == origin
+
+        assert allowed("http://localhost:5173")
+        assert allowed("https://memorymesh.vercel.app")
+        assert allowed("https://memorymesh-git-main-someone.vercel.app")  # preview deployments
+        assert not allowed("https://evil.example.com")
+        assert not allowed("https://memorymesh.vercel.app.evil.com")
