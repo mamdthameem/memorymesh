@@ -8,7 +8,7 @@ Submission for the Specto National Hackathon 2026 (SNH'26), **AI track**, proble
 
 | | |
 |---|---|
-| Live demo | **[memorymesh-frontend.vercel.app](https://memorymesh-frontend.vercel.app)** · API: [memorymesh-api-fqvz.onrender.com/docs](https://memorymesh-api-fqvz.onrender.com/docs) (free hosting: after a quiet spell the API takes up to a minute to wake up, and the page says so; **Load demo** restores the six scenarios if the memory was changed) |
+| Live demo | **[memorymesh-frontend.vercel.app](https://memorymesh-frontend.vercel.app)** · API: [memorymesh-api-fqvz.onrender.com/docs](https://memorymesh-api-fqvz.onrender.com/docs) (free hosting: after a quiet spell the API takes up to a minute to wake up, and the page says so; **Load stories** restores the six stories if the memory was changed) |
 | Demo video | *coming Dec 6* |
 | Architecture | [`docs/architecture.md`](docs/architecture.md) |
 | Evaluation | [`eval/README.md`](eval/README.md) · results in [`eval/results/`](eval/results/) |
@@ -134,7 +134,7 @@ All runs are kept, including a first run with a grader bug that was later fixed.
 
 ## Demo scenarios
 
-All data is synthetic and fictional. Load them from the UI ("Load demo") or with
+All data is synthetic and fictional. Load them from the UI ("All stories" → "Load stories") or with
 `POST /demo/load/all?reset=true`. Loading uses pre-extracted facts, so it needs no LLM.
 
 | # | Scenario | What to look at |
@@ -181,7 +181,7 @@ npm install
 npm run dev                         # http://localhost:5173, talks to http://localhost:8000
 ```
 
-Click **Load demo**, then try the **Ask** tab, the timeline slider and the **Conflict Inbox**.
+Click **Load stories**, then try the **Ask** tab, the timeline slider and the **Conflict Inbox**.
 
 **3. Tests and eval**
 

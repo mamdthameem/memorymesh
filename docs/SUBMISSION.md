@@ -15,7 +15,7 @@ box, so GitHub's copy button copies it as plain text.
 - [ ] Deck: name and Project ID filled in on slide 1, exported to PDF, uploaded to Google Drive with "Anyone with the link can view"
 - [ ] Demo video (5 minutes at most) uploaded (YouTube unlisted, or Drive with "anyone with the link"); link added below and in the README
 - [ ] Every link below opened in an incognito window: UI, API docs, repo, video
-- [ ] Live memory shows the demo (if not: **Load demo** with "All demo scenarios")
+- [ ] Live memory shows the demo (if not: **Load stories** with "All stories")
 - [ ] Submitted commit tagged `v1.0-submission` and pushed
 
 ---
@@ -50,7 +50,7 @@ The form has no separate field for the live demo, so its link goes in the deck (
 Note for evaluators (paste it wherever the form allows a note):
 
 ```text
-The demo runs on free hosting. After a quiet spell the API takes up to a minute to wake up; the page shows a "Waking up the API" banner and loads by itself. The demo memory is shared: if someone changed or reset it, choose "All demo scenarios" and press "Load demo" to restore the six scenarios (no LLM needed).
+The demo runs on free hosting. After a quiet spell the API takes up to a minute to wake up; the page shows a "Waking up the API" banner and loads by itself. The demo memory is shared: if someone changed or reset it, choose "All stories" and press "Load stories" to restore the six stories (no LLM needed).
 ```
 
 ## 3. One-line description
@@ -207,5 +207,5 @@ The contradiction engine, temporal logic, dependency propagation, retrieval, eva
 - The QA evaluation uses pre-extracted facts; the full 44-case run with LLM extraction from raw text (run_eval.py --extract) has not been run. Raw-text extraction was measured on three demo scenarios (eval/results/usage-20261205T155333Z.json): 8 of 9 inputs gave the expected decisions; in the ninth the LLM extracted one extra fact.
 - A query loads the namespace's facts and filters time and context in Python: fine at demo scale (hundreds to a few thousand facts). The scaling path (filters in Cypher, a Neo4j vector index, embeddings stored at write time, per-entity locking) is in docs/architecture.md.
 - Free hosting: the API sleeps when idle and takes up to a minute to wake up; the Aura Free database can pause when idle.
-- The live demo memory is shared, so anyone can change or reset it ("Load demo" restores it).
+- The live demo memory is shared, so anyone can change or reset it ("Load stories" restores it).
 ```

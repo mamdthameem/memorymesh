@@ -1,4 +1,4 @@
-// What the shared memory holds right now, in words: "all 6 demo scenarios · 14 facts",
+// What the shared memory holds right now, in words: "all 6 stories · 14 facts",
 // "3. Low-trust rumor is rejected · 2 facts", "your own data · 4 facts", "empty".
 // The scenario dropdown only shows what is *selected*; this shows what is actually *loaded*.
 // It is worked out from the graph itself, so it stays right after a reset, an ingest, a load
@@ -14,7 +14,7 @@ export function summarizeMemory(graph: GraphResponse | null, scenarios: Scenario
   // An API older than this feature sends no `entities` (e.g. while a new deploy is rolling out)
   if (!graph || scenarios.length === 0 || scenarios.some((s) => !Array.isArray(s.entities))) return null;
   const facts = graph.nodes.filter((n) => n.data.kind === "fact").length;
-  if (facts === 0) return { label: "empty", title: "Nothing is stored. Press Load demo." };
+  if (facts === 0) return { label: "empty", title: "Nothing is stored. Press Load stories." };
 
   const entities = new Set(graph.nodes.filter((n) => n.data.kind === "entity").map((n) => n.data.label));
   const loaded = new Set(
@@ -28,14 +28,14 @@ export function summarizeMemory(graph: GraphResponse | null, scenarios: Scenario
   const present = scenarios.map((s, i) => ({ n: i + 1, title: s.title, id: s.id })).filter((s) => loaded.has(s.id));
   const what =
     present.length === scenarios.length
-      ? `all ${scenarios.length} demo scenarios`
+      ? `all ${scenarios.length} stories`
       : present.length === 1
         ? `${present[0].n}. ${present[0].title}`
         : present.length > 1
-          ? `scenarios ${present.map((s) => s.n).join(", ")}`
+          ? `stories ${present.map((s) => s.n).join(", ")}`
           : "your own data";
   return {
     label: `${what} · ${facts} fact${facts === 1 ? "" : "s"}`,
-    title: present.length ? present.map((s) => `${s.n}. ${s.title}`).join("\n") : "No demo scenario is loaded.",
+    title: present.length ? present.map((s) => `${s.n}. ${s.title}`).join("\n") : "No story is loaded.",
   };
 }

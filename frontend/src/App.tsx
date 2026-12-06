@@ -133,10 +133,6 @@ export default function App() {
           <div className="relative min-h-0 flex-1 overflow-hidden bg-[radial-gradient(ellipse_65%_55%_at_50%_45%,rgb(107_108_240/0.10),transparent_70%)]">
             <div className="pointer-events-none absolute left-6 top-5 z-10 max-w-lg">
               <h1 className="text-[15px] font-semibold tracking-tight text-fg">Memory graph</h1>
-              <p className="mt-0.5 text-xs leading-relaxed text-fg-subtle">
-                Outlined boxes are things; coloured boxes are facts about them (F1, F2…). Versions of a property run
-                left to right in time. Click a fact for its history and sources.
-              </p>
             </div>
             <div className="absolute right-6 top-5 z-10 flex flex-col items-end gap-2">
               {story && (
@@ -149,7 +145,7 @@ export default function App() {
                 >
                   {story.inGraph
                     ? `Story ${story.number}: ${story.title}`
-                    : `Story ${story.number} is not in memory: press Load demo`}
+                    : `Story ${story.number} is not in memory: press Load stories`}
                   <button
                     type="button"
                     onClick={() => setFocusedStory(null)}
@@ -258,13 +254,13 @@ function Header({
 
   async function run(kind: "load" | "reset") {
     if (kind === "reset" && !window.confirm("Wipe the whole memory?")) return;
-    // Loading one scenario wipes the others: say so before it happens
+    // Loading one story wipes the others: say so before it happens
     if (
       kind === "load" &&
       choice !== "all" &&
       !window.confirm(
-        `Load only "${selected?.title ?? choice}"?\n\nThis replaces the whole memory: the other demo scenarios ` +
-          `and anything you ingested are removed. Choose "All demo scenarios" to load everything.`,
+        `Load only "${selected?.title ?? choice}"?\n\nThis replaces the whole memory: the other stories ` +
+          `and anything you ingested are removed. Choose "All stories" to load everything.`,
       )
     )
       return;
@@ -288,11 +284,10 @@ function Header({
 
   return (
     <header className="relative z-30 flex h-14 shrink-0 items-center gap-4 border-b border-line bg-ink-950 px-5">
-      <div className="flex items-center gap-3">
-        <img src="/favicon.svg" alt="" className="h-7 w-7" />
-        <div className="leading-tight">
-          <div className="text-[15px] font-semibold tracking-tight">MemoryMesh</div>
-          <div className="text-[11px] text-fg-subtle">Conflict-aware long-term memory</div>
+      <div className="flex items-center gap-2.5">
+        <img src="/favicon.svg" alt="" className="h-9 w-9" />
+        <div className="text-[21px] font-semibold tracking-tight">
+          Memory<span className="text-accent-text">Mesh</span>
         </div>
       </div>
 
@@ -310,9 +305,9 @@ function Header({
           onChange={(e) => setChoice(e.target.value)}
           className="h-8 max-w-[240px] rounded-lg border border-line-strong bg-ink-850 px-2.5 text-[13px] text-fg outline-none focus:border-accent"
           title={selected?.description}
-          aria-label="Demo scenario"
+          aria-label="Story"
         >
-          <option value="all">All demo scenarios</option>
+          <option value="all">All stories</option>
           {scenarios.map((s, i) => (
             <option key={s.id} value={s.id}>
               {i + 1}. {s.title}
@@ -325,7 +320,7 @@ function Header({
           disabled={busy !== ""}
           className="h-8 rounded-lg bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover disabled:opacity-50"
         >
-          {busy === "load" ? <Spinner /> : "Load demo"}
+          {busy === "load" ? <Spinner /> : choice === "all" ? "Load stories" : "Load story"}
         </button>
         <button
           type="button"
@@ -343,7 +338,7 @@ function Header({
             <span className="font-semibold text-fg">
               {error
                 ? "Load failed"
-                : `Loaded ${report!.loaded.length} scenario${report!.loaded.length > 1 ? "s" : ""} · ${steps.length} inputs`}
+                : `Loaded ${report!.loaded.length} ${report!.loaded.length > 1 ? "stories" : "story"} · ${steps.length} inputs`}
             </span>
             <button
               type="button"

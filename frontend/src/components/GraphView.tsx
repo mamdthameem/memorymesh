@@ -307,9 +307,9 @@ function pack(clusters: Cluster[], maxWidth: number): { pos: Map<string, Point>;
   return { pos, width: Math.max(right, 1), height: Math.max(y0 + rowHeight, 1) };
 }
 
-// Fit the drawing (or one story of it) into the panel, below the title overlay in the top-left
-// corner, and never zoom a small memory up to giant boxes
-const TITLE_SPACE = 88;
+// Fit the drawing (or one story of it) into the panel, below the "Memory graph" title and the pills
+// in the top corners, and never zoom a small memory up to giant boxes
+const TITLE_SPACE = 64;
 const FIT_PAD = 40;
 
 function fitBelowTitle(cy: Core, eles: CollectionReturnValue = cy.elements(), animate = false) {
@@ -448,7 +448,7 @@ export function GraphView({ graph, asOf, focus, selectedFactId, onSelectFact }: 
           <div className="max-w-xs rounded-2xl border border-line-strong bg-ink-850/90 px-6 py-5 text-center shadow-2xl shadow-black/40">
             <div className="text-sm font-medium text-fg">The memory is empty</div>
             <p className="mt-1.5 text-xs leading-relaxed text-fg-subtle">
-              Load the demo scenarios from the top bar, or add your own text in the Ingest tab.
+              Load the stories from the top bar, or add your own text in the Ingest tab.
             </p>
           </div>
         </div>

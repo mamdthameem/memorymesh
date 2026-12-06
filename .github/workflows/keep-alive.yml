@@ -4,7 +4,7 @@
 # - Neo4j Aura Free pauses after 72 hours without queries. /health never touches the database, so
 #   the job also calls /entities, which reads the memory graph.
 # - The demo memory is shared. If someone reset it or loaded a single scenario, the run fails, and
-#   GitHub emails the repo owner, who restores it with "Load demo" in the UI.
+#   GitHub emails the repo owner, who restores it with "Load stories" in the UI.
 # It runs only from Dec 5 to Dec 14 (UTC), so it stops by itself after the results.
 # Scheduled runs can start a few minutes late when GitHub is busy.
 name: keep-alive
@@ -43,7 +43,7 @@ jobs:
           if missing:
               print(
                   "::error::The demo memory is incomplete (missing: " + ", ".join(missing) + "). "
-                  "Open the UI, choose 'All demo scenarios' and press 'Load demo'."
+                  "Open the UI, choose 'All stories' and press 'Load stories'."
               )
               sys.exit(1)
           EOF
