@@ -1,4 +1,4 @@
-"""Evaluation: MemoryMesh vs a naive append-only RAG baseline (CLAUDE.md Section 6).
+"""Evaluation: MemoryMesh vs a naive append-only RAG baseline.
 
 Usage, from the repository root:
     python eval/run_eval.py                  # full run: LLM answers + grading, saves results
@@ -16,7 +16,7 @@ For every case in eval/scenarios.jsonl, on a fresh in-memory store:
    outdated/wrong value, and for "uncertain" questions. Each verdict records who graded it.
 
 Results are written to eval/results/<timestamp>.json. Never edit those files by hand: README
-numbers must be copied from them (CLAUDE.md rule 5).
+numbers must be copied from them.
 """
 
 from __future__ import annotations

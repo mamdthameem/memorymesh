@@ -1,6 +1,6 @@
 """LLM client: Groq's OpenAI-compatible chat API in JSON mode, with a disk cache.
 
-Rules from CLAUDE.md ("rules first, LLM second"):
+Design rules ("rules first, LLM second"):
 - every call has a timeout, and failures surface as one exception type, LLMError, so each caller
   can fall back safely (the judge falls back to CONFLICT; extraction reports a clear error);
 - output must be a JSON object; callers then validate its shape with Pydantic;

@@ -1,4 +1,4 @@
-"""The ingest pipeline: steps 2-6 of CLAUDE.md Section 5.1, plus Conflict Inbox resolution.
+"""The ingest pipeline: steps 2-6 (docs/architecture.md), plus Conflict Inbox resolution.
 
     FactDraft --normalize--> Fact --match candidates--> resolution.resolve() --> decisions
               --apply: write facts, edges, conflicts, log--> dependency propagation

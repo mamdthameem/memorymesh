@@ -2,7 +2,7 @@
 
 Does MemoryMesh answer better than a typical agent memory? `run_eval.py` measures it on
 `scenarios.jsonl`, a set of hand-written, fictional cases, and saves every run to `results/`.
-**Numbers quoted anywhere in this repo must come from a file in `results/`** (CLAUDE.md rule 5).
+**Numbers quoted anywhere in this repo must come from a file in `results/`**.
 
 ## What is compared
 
@@ -160,8 +160,8 @@ option was added and the run repeated; the first two scenarios agree within a fe
 
 ## Limits (read before quoting numbers)
 
-- The cases were written by the same developer who wrote the rules, from the spec in CLAUDE.md
-  Section 5.3, so the default (structured) mode mainly checks that the engine implements the spec.
+- The cases were written by the same developer who wrote the rules, from the resolution rules in
+  `docs/architecture.md`, so the default (structured) mode mainly checks that the engine implements the spec.
   `--extract` is the harder end-to-end test: the LLM must also extract the facts correctly.
 - 69 questions is a small set: a difference of one question is about 1.4 percentage points.
 - The store is in-memory for speed; the same engine code runs on Neo4j (tested in

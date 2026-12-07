@@ -1,4 +1,4 @@
-"""Scenario 1 (canonical, CLAUDE.md 5.8) end to end, plus the scenario 6 time-travel checks.
+"""Scenario 1 (canonical) end to end, plus the scenario 6 time-travel checks.
 
 prod-server-01 runs Python 3.10 (January, deploy log, trust 0.9)
 billing-lib v2 works on prod-server-01, which depends on that 3.10 fact

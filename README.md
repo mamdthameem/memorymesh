@@ -9,7 +9,7 @@ Submission for the Specto National Hackathon 2026 (SNH'26), **AI track**, proble
 | | |
 |---|---|
 | Live demo | **[memorymesh-frontend.vercel.app](https://memorymesh-frontend.vercel.app)** · API: [memorymesh-api-fqvz.onrender.com/docs](https://memorymesh-api-fqvz.onrender.com/docs) (free hosting: after a quiet spell the API takes up to a minute to wake up, and the page says so; **Load stories** restores the six stories if the memory was changed) |
-| Demo video | **[youtu.be/E5uR7LTSCTw](https://youtu.be/E5uR7LTSCTw)** (4:36, narrated walkthrough of the app and the results) |
+| Demo video | **[youtu.be/-HU7NT8BTds](https://youtu.be/-HU7NT8BTds)** (4:36, narrated walkthrough of the app and the results) |
 | Architecture | [`docs/architecture.md`](docs/architecture.md) |
 | Evaluation | [`eval/README.md`](eval/README.md) · results in [`eval/results/`](eval/results/) |
 | Disclosures | [`docs/DISCLOSURES.md`](docs/DISCLOSURES.md) |

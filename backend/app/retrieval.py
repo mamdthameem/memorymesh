@@ -1,4 +1,4 @@
-"""Context-aware retrieval and cited answers (CLAUDE.md Section 5.5).
+"""Context-aware retrieval and cited answers (read path in docs/architecture.md).
 
     question --parse--> (moment, entities, context)          rules only, no LLM
              --filter-> facts valid at that moment, in that context

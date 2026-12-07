@@ -1,4 +1,4 @@
-"""HTTP routes (CLAUDE.md Section 5.6). Each module owns one area of the API."""
+"""HTTP routes (listed in the README's API section). Each module owns one area of the API."""
 
 from app.routes import conflicts, demo, facts, graph, ingest, query, system
 

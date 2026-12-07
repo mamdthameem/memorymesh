@@ -1,4 +1,4 @@
-"""Demo scenarios (CLAUDE.md 5.8): synthetic, fictional data loaded from demo/scenarios/*.json.
+"""Demo scenarios: synthetic, fictional data loaded from demo/scenarios/*.json.
 
 Each step carries the raw text (kept as provenance and used by the naive-RAG baseline) AND the
 facts already extracted from it, so loading a scenario never calls the LLM: the demo cannot

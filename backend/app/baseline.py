@@ -1,4 +1,4 @@
-"""Naive append-only RAG: the baseline MemoryMesh is compared against (CLAUDE.md 5.5 and 6).
+"""Naive append-only RAG: the baseline MemoryMesh is compared against (see eval/README.md).
 
 What most agent memories do today: every raw input becomes a text chunk, a question retrieves
 the top-k most similar chunks, and the same LLM answers from them. No graph, no validity

@@ -1,6 +1,6 @@
 """Neo4j implementation of MemoryStore: the memory graph itself.
 
-Graph layout (CLAUDE.md Section 5.2):
+Graph layout (see also docs/architecture.md):
 
     (:Entity)-[:HAS_FACT]->(:Fact)-[:FROM_SOURCE]->(:Source)
     (:Fact)-[:HAS_OBJECT]->(:Entity)                   when the object is an entity

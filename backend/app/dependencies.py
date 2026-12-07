@@ -1,4 +1,4 @@
-"""Dependency propagation (pipeline step 6, CLAUDE.md Section 5.4).
+"""Dependency propagation (pipeline step 6, see docs/architecture.md).
 
 Facts can depend on other facts: "billing-lib v2 works on prod-server-01" depends on
 "prod-server-01 runs Python 3.10". When a fact stops being current (superseded or rejected),

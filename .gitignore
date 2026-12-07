@@ -246,12 +246,16 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Claude Code per-machine settings
-.claude/settings.local.json
+# Claude Code: local settings and notes, and the developer's working spec (kept locally)
+.claude/
+/CLAUDE.md
 
-# NOTE: eval/results/ is deliberately NOT ignored: README metrics must
-# point to a committed results file (CLAUDE.md, rule 5).
+# Paste-ready text for the submission form (kept locally after submitting)
+/docs/SUBMISSION.md
 
-# Submission deck and exports (shared via Google Drive, not the repo; they carry the
-# participant name and project ID)
+# NOTE: eval/results/ is deliberately NOT ignored: every metric in the README must
+# point to a committed results file.
+
+# Demo video, slide deck and their working files (shared on YouTube and Google Drive,
+# not in the repo)
 submission/

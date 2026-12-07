@@ -1,6 +1,6 @@
 """Configuration: secrets from the environment, and every tunable threshold in one place.
 
-Rule from CLAUDE.md: thresholds live here, never as magic numbers scattered through the code.
+Design rule: thresholds live here, never as magic numbers scattered through the code.
 """
 
 from functools import lru_cache

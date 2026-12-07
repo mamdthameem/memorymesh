@@ -1,4 +1,4 @@
-"""Confidence arithmetic (CLAUDE.md Section 5.3, "Confidence update").
+"""Confidence arithmetic (formulas in docs/architecture.md).
 
 Confidence is how much we believe a fact. It starts at the trust of the source that told us,
 and moves when other sources agree (corroboration) or disagree (conflict).

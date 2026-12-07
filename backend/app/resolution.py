@@ -1,4 +1,4 @@
-"""Contradiction engine (pipeline step 4, CLAUDE.md Section 5.3).
+"""Contradiction engine (pipeline step 4; rule order in docs/architecture.md).
 
 For a new fact N and every existing fact C with the same subject + predicate, decide ONE action:
 

@@ -13,7 +13,7 @@ For each scenario, on a fresh in-memory store:
 The LLM disk cache is OFF here, so every request really goes to Groq and the token counts and
 latencies are real. Token counts are the ones the API reports (completion tokens include the
 model's hidden reasoning tokens). Results go to eval/results/usage-<timestamp>.json; numbers in
-the slides and the README must be copied from those files (CLAUDE.md rule 5).
+the slides and the README must be copied from those files.
 """
 
 from __future__ import annotations

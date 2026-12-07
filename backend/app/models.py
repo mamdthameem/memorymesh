@@ -1,4 +1,4 @@
-"""Data model for MemoryMesh (CLAUDE.md Section 5.2).
+"""Data model for MemoryMesh (also described in docs/architecture.md).
 
 Two kinds of models live here:
 - Stored records: Entity, Source, Fact, Edge, Conflict, ResolutionLog.
