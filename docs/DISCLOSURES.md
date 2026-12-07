@@ -77,6 +77,15 @@ The eval answers are graded by rules first; only answers that mention both a rig
 value, and the "uncertain" questions, are graded by the same Groq model (`openai/gpt-oss-120b`).
 Every verdict in `eval/results/*.json` records whether a rule or the LLM graded it.
 
+## Submission materials (not part of the app)
+
+The demo video and the slide deck are not stored in this repo. They were made with these tools:
+
+| Item | How it was made |
+|---|---|
+| Demo video | The narration is Thameem's own voice. Everything else was produced by scripts written with Claude Code: headless Microsoft Edge, driven over the DevTools protocol, records the real MemoryMesh UI and the deck slides with real clicks; the pointer, highlight rings and subtitles are drawn on top of the page by the script; subtitles use the narration script, timed to the voice with faster-whisper (MIT) and its `base.en` Whisper model (MIT); FFmpeg (LGPL/GPL build, through imageio-ffmpeg, BSD-2-Clause) cleans the audio and encodes the MP4. |
+| Slide deck | Built by a pptxgenjs (MIT) script written with Claude Code, with react-icons (MIT; icon sets under their own open licenses) and sharp (Apache-2.0) for the icons, and screenshots of the real UI; exported to PDF with Microsoft PowerPoint. Every number on it is copied from `eval/results/`. |
+
 ---
 
 ## Planned (not added yet: move each row up with a verified license when it is actually used)

@@ -12,8 +12,8 @@ box, so GitHub's copy button copies it as plain text.
 ## Before pressing Submit
 
 - [ ] Registration ID and Project ID at hand
-- [ ] Deck: name and Project ID filled in on slide 1, exported to PDF, uploaded to Google Drive with "Anyone with the link can view"
-- [ ] Demo video (5 minutes at most) uploaded (YouTube unlisted, or Drive with "anyone with the link"); link added below and in the README
+- [x] Deck: name and Project ID filled in on slide 1, exported to PDF, uploaded to Google Drive with "Anyone with the link can view"
+- [x] Demo video (5 minutes at most) uploaded (YouTube unlisted, or Drive with "anyone with the link"); link added below and in the README
 - [ ] Every link below opened in an incognito window: UI, API docs, repo, video
 - [ ] Live memory shows the demo (if not: **Load stories** with "All stories")
 - [ ] Submitted commit tagged `v1.0-submission` and pushed
@@ -38,8 +38,8 @@ box, so GitHub's copy button copies it as plain text.
 | GitHub repository (public) | https://github.com/mamdthameem/memorymesh |
 | Live demo (UI) | https://memorymesh-frontend.vercel.app |
 | API (interactive docs) | https://memorymesh-api-fqvz.onrender.com/docs |
-| Demo video (max 5 min) | **fill in on Dec 6** |
-| PPT (Google Drive link to the PDF) | **fill in on the form** (the deck is kept outside the repo, in the ignored `submission/` folder) |
+| Demo video (max 5 min) | https://youtu.be/E5uR7LTSCTw |
+| PPT (Google Drive link to the PDF) | https://drive.google.com/file/d/1MSePA4LLLDtX4lqJVoU4bl-NagJQE8qh/view?usp=sharing |
 | Documentation | https://github.com/mamdthameem/memorymesh#readme |
 | Architecture | https://github.com/mamdthameem/memorymesh/blob/main/docs/architecture.md |
 | Evaluation method and results | https://github.com/mamdthameem/memorymesh/blob/main/eval/README.md |
